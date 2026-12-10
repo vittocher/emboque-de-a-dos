@@ -56,7 +56,9 @@ func setup(id: String, number: int, is_unlocked: bool, is_completed: bool, got_a
 	unlocked = is_unlocked
 	completed = is_completed
 	all_collected = got_all
-	_number.text = str(number) if unlocked else ""
+	# Sin números: el mapa no marca un orden (cada uno elige su camino).
+	_number.text = ""
+	_number.visible = false
 	_sopaipilla.visible = completed and all_collected
 	var mat := _fondo.material as ShaderMaterial
 	if not unlocked:
@@ -68,8 +70,9 @@ func setup(id: String, number: int, is_unlocked: bool, is_completed: bool, got_a
 		mat.set_shader_parameter("wood_dark", Color(0.45, 0.28, 0.06))
 		mat.set_shader_parameter("wood_light", Color(0.86, 0.62, 0.22))
 		mat.set_shader_parameter("gold_dim", Color(0.98, 0.82, 0.3))
-	if completed:
-		_number.add_theme_color_override("font_color", Color(1.0, 0.86, 0.38))
+	if completed and not special:
+		# Completado (sin número que lo marque): borde dorado encendido.
+		mat.set_shader_parameter("gold_dim", Color(0.98, 0.82, 0.3))
 	_base_scale = 1.3 if special else 1.0
 	scale = Vector2.ONE * _base_scale
 	_refresh()

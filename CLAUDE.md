@@ -415,7 +415,7 @@ viene de arriba a la izquierda: `VisualFx.LIGHT_OFFSET` = (5, 7).
 
 ### Coleccionables y puntaje (`collectible.gd` + `score_manager.gd`)
 
-Opcional por nivel. El **coleccionable** es un `Area2D` (`collision_layer = 0`, `mask = 14` = jugadores 2 + campana 4 + palito 8, `monitorable = false`) que al ser tocado por un `Player` **o un extremo del emboque** (`RopeEnd`; la cuerda no, es solo visual) busca el `ScoreManager` por el **grupo `"score_manager"`**, le suma `points` (export, default 100) y se autodestruye (`queue_free`). El **ScoreManager** (`Node`) guarda `score` y refresca un `Label` (`ScoreLabel`) vía su export `score_label`. Si hay coleccionables en un nivel, **tiene que haber un `ScoreManager`** (si no, el coleccionable hace `push_warning` y no suma). Un guard `_collected` evita sumar dos veces si un jugador y su extremo lo tocan en el mismo tick (`queue_free` es diferido). Un extremo en la mano no tiene colisiones, así que no recoge por sí solo (lo hace el cuerpo del jugador).
+Opcional por nivel. El **coleccionable** es un `Area2D` (`collision_layer = 0`, `mask = 14` = jugadores 2 + campana 4 + palito 8, `monitorable = false`) que al ser tocado por un `Player` **o un extremo del emboque** (`RopeEnd`; la cuerda no, es solo visual) busca el `ScoreManager` por el **grupo `"score_manager"`**, le suma `points` (export, default 1: el puntaje es la cantidad de sopaipillas; los récords guardados con la escala vieja de 100 se dividen por 100 al cargar) y se autodestruye (`queue_free`). El **ScoreManager** (`Node`) guarda `score` y refresca un `Label` (`ScoreLabel`) vía su export `score_label`. Si hay coleccionables en un nivel, **tiene que haber un `ScoreManager`** (si no, el coleccionable hace `push_warning` y no suma). Un guard `_collected` evita sumar dos veces si un jugador y su extremo lo tocan en el mismo tick (`queue_free` es diferido). Un extremo en la mano no tiene colisiones, así que no recoge por sí solo (lo hace el cuerpo del jugador).
 
 ### Caja empujable (`push_box.gd`)
 
@@ -498,7 +498,7 @@ mecánicas (minimalista): se descubren jugando. Los niveles que introducen un co
 (`LevelHint`) por jugador con sus teclas: tronco_2 (soltar / tirar cuerda) y lanzar_1 (lanzar).
 
 Mapa: nodos con el shader de madera de los botones (bloqueado = madera oscura sin número; disponible = anillo
-que late; completado = número dorado y una sopaipilla si se juntaron todas), cuerdas con la textura de la cuerda
+que late; completado = madera dorada y una sopaipilla si se juntaron todas; **sin números**: el mapa no marca un orden, cada uno elige su camino, y ni el panel ni la victoria muestran el número del nivel), cuerdas con la textura de la cuerda
 del emboque (que cuelgan), panel abajo con nombre / récord / sopaipillas. Flechas o mouse + Enter. Tras una
 victoria nueva, las cuerdas hacia lo desbloqueado se "tienden" y los nodos aparecen. **F9** (solo en builds de
 desarrollo) desbloquea todo. Niveles del equipo que NO están en el mapa: `main`, `level_3` (el extremo nace bajo la plataforma
@@ -1174,6 +1174,7 @@ Hecho (el detalle de lo verificado con tests headless está en `docs/REGISTRO_TE
 - **Zonas de muerte** (jugador / emboque / ambos), **caja empujable**, **coleccionables + puntaje** (también los recoge el emboque).
 - **Mecánicas nuevas:** placas de presión, compuertas, plataformas móviles/ascensores, corrientes de aire (volantín), cuenco/embudo como meta.
 - **30 niveles en un mapa ramificado** (tronco + 6 ramas + final + jefe), todos ganados por el bot de pruebas (salvo `placa_3`, falla previa del bot). Escena base heredable y bloques con `size`. Todas las ramas tienen 4 niveles.
+- **Mapa sin números** (se elige el camino) y **puntaje = sopaipillas** (1 punto cada una).
 - **Jefe: subida nueva y más difícil** (17 saltos por lado, dos torres con gancho, púas; el Tue Tue ataca con picadas y ráfagas y se puede marear), **tocar al Tue Tue golpea** (empujón, aturdido corto, parpadeo; sin vida) y en la cima **cambia los largos de cuerda al azar** al desparramar.
 - **Jefe final, el Tue Tue** (`levels/jefe.tscn`): pelea pegándole con el emboque lanzado mientras empuja a los
   fosos con picadas y ráfagas → subida con la cámara que sube sola (parkour, el que queda abajo muere) → último

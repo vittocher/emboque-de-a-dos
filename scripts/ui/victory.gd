@@ -33,9 +33,7 @@ func _ready() -> void:
 	if ScoreBoard.last_level_name != "":
 		# last_level_name es una clave de traducción (niveles del catálogo) o un
 		# nombre literal (niveles de prueba): tr() sirve para los dos.
-		var level_name := tr(ScoreBoard.last_level_name)
-		var number := LevelCatalog.number_of(ScoreBoard.last_level_id)
-		_subtitle.text = level_name if number == 0 else "%d · %s" % [number, level_name]
+		_subtitle.text = tr(ScoreBoard.last_level_name)
 	_show_score(ScoreBoard.last_score)
 	_collected_row.visible = ScoreBoard.last_total > 0
 	_show_collected(ScoreBoard.last_collected)

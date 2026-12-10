@@ -92,7 +92,11 @@ func _load() -> void:
 		return
 	if config.has_section("highscores"):
 		for key in config.get_section_keys("highscores"):
-			_highscores[key] = int(config.get_value("highscores", key, 0))
+			var best := int(config.get_value("highscores", key, 0))
+			# Partidas guardadas cuando cada sopaipilla valía 100 puntos (ahora vale 1).
+			if best >= 100:
+				best /= 100
+			_highscores[key] = best
 	if config.has_section("completed"):
 		for key in config.get_section_keys("completed"):
 			_completed[key] = int(config.get_value("completed", key, 0))
