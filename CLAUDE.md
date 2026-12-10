@@ -500,7 +500,7 @@ mecánicas (minimalista): se descubren jugando. Los niveles que introducen un co
 (`LevelHint`) por jugador con sus teclas: tronco_2 (soltar / tirar cuerda) y lanzar_1 (lanzar).
 
 Mapa: nodos con el shader de madera de los botones (bloqueado = madera oscura sin número; disponible = anillo
-que late; completado = madera dorada y una sopaipilla si se juntaron todas; **sin números**: el mapa no marca un orden, cada uno elige su camino, y ni el panel ni la victoria muestran el número del nivel), cuerdas con la textura de la cuerda
+que late; completado = madera dorada y una sopaipilla si se juntaron todas; anillo verde = se lanza el emboque; **sin números**: el mapa no marca un orden, cada uno elige su camino, y ni el panel ni la victoria muestran el número del nivel), cuerdas con la textura de la cuerda
 del emboque (que cuelgan), panel abajo con nombre / récord / sopaipillas. Flechas o mouse + Enter. Tras una
 victoria nueva, las cuerdas hacia lo desbloqueado se "tienden" y los nodos aparecen. **F9** (solo en builds de
 desarrollo) desbloquea todo. Niveles del equipo que NO están en el mapa: `main`, `level_3` (el extremo nace bajo la plataforma
@@ -644,7 +644,7 @@ Soltarse: **saltar** (solo tenso) → `v_balanceo·swing_launch_multiplier` + `s
 
 **Activarla en un nivel:** agregar un nodo **`LevelRules`** (*Add Child Node → LevelRules*) y marcar **`throw_enabled`** en el Inspector. Sin ese nodo (o con la casilla apagada) el nivel no tiene la mecánica: todos los niveles viejos quedan igual. `LevelRules` se mete al grupo `"level_rules"` en `_enter_tree` (antes que cualquier `_ready`, así el orden en el árbol no importa) y `Emboque._ready` lo lee con `LevelRules.of(get_tree())`. Futuras mecánicas opcionales por nivel van como otra casilla en este mismo nodo.
 
-**Color de la mecánica (verde lima, `LevelRules.THROW_COLOR`):** el mapa de niveles NO lo usa (es minimalista: las mecánicas se descubren jugando; el primer nivel con lanzar, `lanzar_1`, trae un cartel con los controles). `LevelRules.scene_throw_enabled(escena)` sigue disponible (lee el `SceneState` sin instanciar). En la portada, la fila de controles de lanzar ahora dice "LANZAR" (antes "NIVELES VERDES").
+**Color de la mecánica (verde lima, `LevelRules.THROW_COLOR`):** en el mapa, los niveles donde se lanza el emboque llevan un **anillo verde sutil** pegado al borde del círculo (más tenue si están bloqueados), para saber de antemano si se puede lanzar. Sale del flag `"throw": true` de `LevelCatalog.LEVELS` (no se lee de la escena para no cargar los 30 niveles al abrir el mapa): **al activar `throw_enabled` en un nivel, poner también el flag**. El primer nivel con lanzar, `lanzar_1`, trae además un cartel con los controles. `LevelRules.scene_throw_enabled(escena)` sigue disponible (lee el `SceneState` sin instanciar). En la portada, la fila de controles de lanzar ahora dice "LANZAR" (antes "NIVELES VERDES").
 
 Estados en `emboque.gd` (`ThrowState`), sin tocar nada si la mecánica está apagada:
 
@@ -1178,6 +1178,7 @@ Hecho (el detalle de lo verificado con tests headless está en `docs/REGISTRO_TE
 - **Mecánicas nuevas:** placas de presión, compuertas, plataformas móviles/ascensores, corrientes de aire (volantín), cuenco/embudo como meta.
 - **30 niveles en un mapa ramificado** (tronco + 6 ramas + final + jefe), todos ganados por el bot de pruebas (salvo `placa_3`, falla previa del bot). Escena base heredable y bloques con `size`. Todas las ramas tienen 4 niveles.
 - **Jefe: sopaipillas para lanzar** (las juntadas en el juego; F / K, como dagas, también le pegan al compañero; los checkpoints guardan cuántas quedaban), **escudo mágico** tras cada golpe en la pelea y **púas del piso** con aviso (estilo Hollow Knight).
+- **Anillo verde en el mapa** para los niveles donde se lanza el emboque (`"throw": true` en el catálogo).
 - **Mapa sin números** (se elige el camino) y **puntaje = sopaipillas** (1 punto cada una).
 - **Jefe: subida nueva y más difícil** (17 saltos por lado, dos torres con gancho, púas; el Tue Tue ataca con picadas y ráfagas y se puede marear), **tocar al Tue Tue golpea** (empujón, aturdido corto, parpadeo; sin vida) y en la cima **cambia los largos de cuerda al azar** al desparramar.
 - **Jefe final, el Tue Tue** (`levels/jefe.tscn`): pelea pegándole con el emboque lanzado mientras empuja a los

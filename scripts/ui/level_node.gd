@@ -26,6 +26,8 @@ var all_collected := false
 @onready var _ring: Control = $Ring
 @onready var _sopaipilla: TextureRect = $Sopaipilla
 
+## El nivel deja lanzar el emboque: anillo verde sutil alrededor.
+var throw_level := false
 var _hover := false
 var _focus := false
 var _pulse := 0.0
@@ -51,8 +53,10 @@ func _ready() -> void:
 	_ring.draw.connect(_draw_ring)
 
 func setup(id: String, number: int, is_unlocked: bool, is_completed: bool, got_all: bool,
-		special: bool = false) -> void:
+		special: bool = false, can_throw: bool = false) -> void:
 	level_id = id
+	throw_level = can_throw
+	_ring.queue_redraw()
 	unlocked = is_unlocked
 	completed = is_completed
 	all_collected = got_all
@@ -116,13 +120,18 @@ func _apply_press(amount: float) -> void:
 	_number.offset_top = DEPTH * amount
 	_number.offset_bottom = -DEPTH + DEPTH * amount
 
-## Anillo que late alrededor de los niveles disponibles sin completar.
+## Anillo que late alrededor de los niveles disponibles sin completar (y, pegado al
+## borde, el anillo verde de los niveles donde se lanza el emboque).
 func _draw_ring() -> void:
+	var center := Vector2(SIZE, SIZE) * 0.5
+	if throw_level:
+		var a := 0.6 if unlocked else 0.28
+		_ring.draw_arc(center, SIZE * 0.5 + 2.5, 0.0, TAU, 48, Color(LevelRules.THROW_COLOR, a), 4.0, true)
+		_ring.draw_arc(center, SIZE * 0.5 + 5.5, 0.0, TAU, 48, Color(LevelRules.THROW_COLOR, a * 0.3), 3.0, true)
 	if not unlocked or completed:
 		return
 	var t := 0.5 + 0.5 * sin(_pulse * 3.2)
-	var center := Vector2(SIZE, SIZE) * 0.5
-	_ring.draw_arc(center, SIZE * 0.5 + 6.0 + t * 4.0, 0.0, TAU, 48,
+	_ring.draw_arc(center, SIZE * 0.5 + 8.0 + t * 4.0, 0.0, TAU, 48,
 		Color(0.98, 0.82, 0.30, 0.25 + 0.45 * (1.0 - t)), 3.0, true)
 
 ## Aparición (al desbloquearse recién).

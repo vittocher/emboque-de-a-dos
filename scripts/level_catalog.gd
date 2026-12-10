@@ -10,7 +10,10 @@ class_name LevelCatalog
 ## entrada lo trae). El primer nivel no tiene "from": siempre está abierto.
 ##
 ## Opcionales: "special": true (nodo más grande y dorado), "rope": false (sin cuerdas en el mapa, p. ej. el final, que depende
-## de niveles lejanos) y "hint" (clave del texto del mapa mientras está bloqueado).
+## de niveles lejanos), "hint" (clave del texto del mapa mientras está bloqueado) y
+## "throw": true (el nivel deja lanzar el emboque: LevelRules.throw_enabled en su
+## escena; el mapa lo marca con un anillo verde. Va acá y no se lee de la escena para
+## no cargar los 30 niveles al abrir el mapa).
 ##
 ## El NOMBRE de cada nivel está en i18n/textos.csv, con la clave LEVEL_<ID> (ver
 ## name_key): así se traduce como cualquier otro texto.
@@ -47,13 +50,13 @@ const LEVELS: Array[Dictionary] = [
 	{"id": "level_4", "scene": "res://scenes/level_4.tscn",
 		"pos": Vector2(274, 486), "from": ["caja_3"]},
 	# --- Rama: lanzar ---
-	{"id": "lanzar_1", "scene": "res://scenes/levels/lanzar_1.tscn",
+	{"id": "lanzar_1", "scene": "res://scenes/levels/lanzar_1.tscn", "throw": true,
 		"pos": Vector2(722, 324), "from": ["tronco_4"]},
-	{"id": "lanzar_2", "scene": "res://scenes/levels/lanzar_2.tscn",
+	{"id": "lanzar_2", "scene": "res://scenes/levels/lanzar_2.tscn", "throw": true,
 		"pos": Vector2(804, 274), "from": ["lanzar_1"]},
-	{"id": "lanzar_3", "scene": "res://scenes/levels/lanzar_3.tscn",
+	{"id": "lanzar_3", "scene": "res://scenes/levels/lanzar_3.tscn", "throw": true,
 		"pos": Vector2(886, 226), "from": ["lanzar_2"]},
-	{"id": "lanzar_4", "scene": "res://scenes/levels/lanzar_4.tscn",
+	{"id": "lanzar_4", "scene": "res://scenes/levels/lanzar_4.tscn", "throw": true,
 		"pos": Vector2(968, 178), "from": ["lanzar_3"]},
 	# --- Rama: placas y compuertas (sale de las cajas) ---
 	{"id": "placa_1", "scene": "res://scenes/levels/placa_1.tscn",
@@ -83,12 +86,12 @@ const LEVELS: Array[Dictionary] = [
 	{"id": "viento_4", "scene": "res://scenes/levels/viento_4.tscn",
 		"pos": Vector2(1150, 440), "from": ["viento_3"]},
 	# --- Final: se abre con 4 de los 6 finales de rama ---
-	{"id": "final", "scene": "res://scenes/levels/final.tscn",
+	{"id": "final", "scene": "res://scenes/levels/final.tscn", "throw": true,
 		"pos": Vector2(700, 112), "need": 4, "special": true, "rope": false,
 		"hint": "MAP_HINT_FINAL",
 		"from": ["level_2", "level_4", "lanzar_4", "placa_4", "movil_4", "viento_4"]},
 	# --- Jefe: la pelea con el Tue Tue (después del final) ---
-	{"id": "jefe", "scene": "res://scenes/levels/jefe.tscn",
+	{"id": "jefe", "scene": "res://scenes/levels/jefe.tscn", "throw": true,
 		"pos": Vector2(840, 70), "special": true, "hint": "MAP_HINT_JEFE",
 		"from": ["final"]},
 ]
