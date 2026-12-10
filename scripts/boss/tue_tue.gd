@@ -38,7 +38,7 @@ signal stunned
 enum Mode { IDLE, FIGHT, FLEE, FOLLOW, HARASS, BEATEN }
 ## Estados de la pelea / acoso (el bot de pruebas los lee por número).
 ## (PECK va al final para no cambiar el número de los demás.)
-enum State { IDLE, MOVE, HOVER, TELEGRAPH, SWOOP, GUST, HURT, ORBIT, DIVE, STUNNED, GONE, PECK }
+enum State { IDLE, MOVE, HOVER, TELEGRAPH, SWOOP, GUST, HURT, ORBIT, DIVE, STUNNED, GONE, PECK, SPIKES }
 
 ## Los diseños: cuadros (vuelo + grito), trocitos que salen al pegarle, ícono de
 ## vida del HUD y escala del dibujo.
@@ -62,7 +62,9 @@ const LOOKS := [
 @export var max_hp: int = 5
 ## Puntos donde planea (al centro, lejos de las plataformas y a tiro de un
 ## lanzamiento desde el piso: el alcance es el largo máximo de la cuerda).
-@export var hover_points: PackedVector2Array = PackedVector2Array([Vector2(640, 420), Vector2(560, 390), Vector2(720, 390)])
+## (a la altura de la mano en lo alto de un salto: así también le llega una sopaipilla
+## lanzada saltando, que va recta).
+@export var hover_points: PackedVector2Array = PackedVector2Array([Vector2(640, 440), Vector2(560, 430), Vector2(720, 430)])
 @export var hover_time: float = 3.2
 ## Bamboleo mientras planea (px): de lado y arriba/abajo.
 @export var hover_sway: Vector2 = Vector2(40, 10)
@@ -85,8 +87,20 @@ const LOOKS := [
 @export var gust_end_force: float = 900.0
 ## Un extremo que lo toca le pega si va lanzado o a más de esto (px/s).
 @export var hit_min_speed: float = 550.0
-## Tras un golpe: invulnerable este rato (s).
+## Tras un golpe fuera de la pelea: invulnerable este rato (s).
 @export var hurt_time: float = 0.7
+## Tras un golpe en la pelea: ESCUDO mágico (invencible) este rato y sube rápido a
+## esta altura (no se le pueden dar todos los golpes seguidos).
+@export var shield_time: float = 2.6
+@export var shield_flee_y: float = 130.0
+@export var shield_flee_speed: float = 1100.0
+## Púas del piso (como en Hollow Knight): dónde está el piso de la arena, desde
+## dónde las hace salir el Tue Tue, tramos de púas y huecos seguros (px).
+@export var spikes_floor_y: float = 620.0
+@export var spikes_x_range: Vector2 = Vector2(140, 1140)
+@export var spikes_segment: float = 150.0
+@export var spikes_gap: float = 100.0
+@export var spikes_hover: Vector2 = Vector2(640, 190)
 ## Empujón a un jugador que lo toca (fuera de los ataques; x hacia afuera de él).
 @export var contact_knockback: Vector2 = Vector2(380, -240)
 
@@ -146,14 +160,19 @@ const LOOKS := [
 
 ## Orden fijo de la pelea: planear en un punto / picada desde un lado / ráfaga
 ## desde un lado (from = -1 izquierda, 1 derecha).
+## spikes: púas del piso (set 0 / 1 = dos distribuciones de huecos distintas).
 const FIGHT_PATTERN := [
 	{"do": "hover", "at": 0},
 	{"do": "swoop", "from": 1},
 	{"do": "hover", "at": 1},
-	{"do": "gust", "from": -1},
+	{"do": "spikes", "set": 0},
 	{"do": "hover", "at": 2},
-	{"do": "swoop", "from": -1},
+	{"do": "gust", "from": -1},
 	{"do": "hover", "at": 0},
+	{"do": "swoop", "from": -1},
+	{"do": "hover", "at": 1},
+	{"do": "spikes", "set": 1},
+	{"do": "hover", "at": 2},
 	{"do": "gust", "from": 1},
 ]
 
@@ -209,8 +228,13 @@ var _via_on := false
 @onready var _feathers: CPUParticles2D = $Feathers
 @onready var _gust_fx: CPUParticles2D = $GustFx
 @onready var _stars: Node2D = $Art/Stars
+var _shield: MagicShield
+var _spikes: GroundSpikes
 
 func _ready() -> void:
+	_shield = MagicShield.new()
+	_shield.name = "Shield"
+	add_child(_shield)
 	hp = max_hp
 	_apply_look()
 	_hurtbox.body_entered.connect(_on_hurtbox_body_entered)
@@ -241,6 +265,7 @@ func start_fight() -> void:
 
 ## Derrotado en la pelea: chilla, da una vuelta y se escapa hacia arriba.
 func flee() -> void:
+	_shield.active = false
 	mode = Mode.FLEE
 	_set_state(State.MOVE)
 	_gust_fx.emitting = false
@@ -310,9 +335,10 @@ func _fight(delta: float) -> void:
 			if _t >= hover_time:
 				_next_pattern()
 		State.HURT:
-			# Retrocede un poco y sigue con el siguiente ataque.
-			position += (_target - position) * minf(1.0, delta * 6.0)
-			if _t >= hurt_time:
+			# Con el escudo puesto sube rápido y espera arriba a que se le pase.
+			_fly_to(_target, shield_flee_speed, delta)
+			if _t >= shield_time:
+				_shield.active = false
 				_next_pattern(true)
 		_:
 			_attack(delta)
@@ -365,6 +391,10 @@ func _attack(delta: float) -> void:
 					"hover":
 						_set_state(State.HOVER)
 						_hover_base = position
+					"spikes":
+						_set_state(State.SPIKES)
+						_spawn_spikes(int(step.get("set", 0)))
+						_screech()
 					"telegraph":
 						_set_state(State.TELEGRAPH)
 						_screech()
@@ -387,6 +417,12 @@ func _attack(delta: float) -> void:
 					"dive":
 						_set_state(State.DIVE)
 						Sfx.play(&"swoop", 0.85)
+		State.SPIKES:
+			# Arriba al centro, temblando mientras asoman las púas; cuando se esconden, sigue.
+			_art.position = Vector2(randf_range(-2, 2), randf_range(-2, 2))
+			if _spikes == null or not is_instance_valid(_spikes) or _t >= _spikes.total_time():
+				_art.position = Vector2.ZERO
+				_attack_done()
 		State.SWOOP:
 			position.x += _swoop_dir * swoop_speed * delta
 			_knock_players(func(_p: Player) -> int: return _swoop_dir,
@@ -456,6 +492,9 @@ func _begin_attack(s: Dictionary) -> void:
 			_target = Vector2(gx, _gust_line())
 		"dive":
 			_target = _harass_center + Vector2(0, -200)
+		"spikes":
+			_target = spikes_hover
+			_move_then = "spikes"
 	_set_via()
 
 
@@ -676,9 +715,7 @@ func _shift_rope(e: Emboque, amount: float) -> void:
 # --- Golpes ---
 
 func _on_hurtbox_body_entered(body: Node) -> void:
-	if not body is RopeEnd or _hurt > 0.0:
-		return
-	if mode != Mode.FIGHT and not ((mode == Mode.HARASS or mode == Mode.FOLLOW) and state != State.STUNNED):
+	if not body is RopeEnd:
 		return
 	var end := body as RopeEnd
 	var emboque := end.get_parent() as Emboque
@@ -686,9 +723,28 @@ func _on_hurtbox_body_entered(body: Node) -> void:
 	if not flying and end.linear_velocity.length() < hit_min_speed:
 		return
 	var v := end.linear_velocity
+	if take_hit(v, emboque) != HIT_NONE:
+		end.linear_velocity = -v * 0.25
+
+const HIT_NONE := 0      # no le pasó nada (ya mareado, o fuera de la pelea)
+const HIT_BLOCKED := 1   # lo paró el escudo
+const HIT_OK := 2
+
+## Un golpe (el emboque lanzado o una sopaipilla) con velocidad [param v]. En la
+## pelea le quita una vida y se pone el escudo; en la subida y la cima lo marea.
+func take_hit(v: Vector2, emboque: Emboque) -> int:
+	if mode != Mode.FIGHT and not ((mode == Mode.HARASS or mode == Mode.FOLLOW) and state != State.STUNNED):
+		return HIT_NONE
+	if _hurt > 0.0:
+		if mode == Mode.FIGHT and _shield.active:
+			_shield.flash()
+			Sfx.play(&"grab", 1.8, -4.0)
+			if emboque != null:
+				emboque.stop_flight()
+			return HIT_BLOCKED
+		return HIT_NONE
 	if emboque != null:
 		emboque.stop_flight()
-	end.linear_velocity = -v * 0.25
 	_hurt = hurt_time
 	_feathers.restart()
 	_flash()
@@ -700,9 +756,12 @@ func _on_hurtbox_body_entered(body: Node) -> void:
 		hit_taken.emit(hp)
 		if hp <= 0:
 			defeated.emit()
-			return
+			return HIT_OK
+		# Escudo mágico: invencible un rato y sube rápido, lejos del piso.
+		_hurt = shield_time
+		_shield.active = true
 		_set_state(State.HURT)
-		_target = position + v.normalized() * 70.0
+		_target = Vector2(clampf(position.x + signf(v.x) * 60.0, 260.0, 1020.0), shield_flee_y)
 	elif mode == Mode.FOLLOW:
 		# En la subida: mareado arriba al centro (entre los dos caminos) un rato.
 		_set_state(State.STUNNED)
@@ -717,6 +776,32 @@ func _on_hurtbox_body_entered(body: Node) -> void:
 		_target = _harass_center + Vector2(side * -380.0, -250.0)
 		_stars.visible = true
 		stunned.emit()
+	return HIT_OK
+
+## Púas del piso: tramos de [member spikes_segment] con huecos de [member spikes_gap]
+## (el set 1 corre los huecos a medio camino).
+func _spawn_spikes(set_i: int) -> void:
+	if _spikes != null and is_instance_valid(_spikes):
+		_spikes.queue_free()
+	_spikes = GroundSpikes.new()
+	var x := spikes_x_range.x + (0.0 if set_i % 2 == 0 else (spikes_segment + spikes_gap) * 0.5)
+	while x < spikes_x_range.y - 10.0:
+		_spikes.segments.append(Vector2(x, minf(x + spikes_segment, spikes_x_range.y)))
+		x += spikes_segment + spikes_gap
+	_spikes.position = Vector2(640, spikes_floor_y)
+	get_parent().add_child(_spikes)
+
+## El hueco sin púas más cercano a [param x] (para el bot de pruebas); x si no hay púas.
+func spike_safe_x(x: float) -> float:
+	if _spikes == null or not is_instance_valid(_spikes):
+		return x
+	var best := x
+	var best_d := INF
+	for s in _spikes.safe_spots(spikes_x_range.x, spikes_x_range.y):
+		if absf(s - x) < best_d:
+			best_d = absf(s - x)
+			best = s
+	return best
 
 ## Aviso de la picada de la subida: una línea punteada hasta donde va a caer (tenue
 ## mientras sigue al jugador, fuerte cuando ya fijó el lugar).

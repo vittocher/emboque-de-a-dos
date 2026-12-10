@@ -384,3 +384,14 @@ movil_2 se gana con 11 de 16 combinaciones de vaivén (40/55 px, cuerda 170/200,
 - `run_all.sh`: el jefe usa `const TIMEOUT := 150`. `final`, `placa_2` y `tronco_4` fallan igual con el código anterior
   (fallas previas del bot, no de estos cambios).
 
+## Jefe: sopaipillas para lanzar, escudo mágico y púas del piso
+
+Script headless con recargas reales (21/21 PASS): con progreso 3 + 5 + 2 sopaipillas el jefe arranca con 10 y el cartel;
+en la intro no se lanza; la sopaipilla vuela recta (115 px en 0,1 s, sin bajar) y le pega al compañero (empujón);
+lanzada saltando le quita una vida al Tue Tue, que se pone el escudo y sube a y 130; con escudo un golpe no le hace
+nada; el escudo dura 2,6 s; púas: el aviso no daña, al salir pinchan al que está encima y no al del hueco; en la huida
+se gastan 2 y al morir en la subida vuelven las 7 del checkpoint, sin cartel; "Reiniciar" vuelve a 10. Capturas del
+cartel (es/en), escudo y púas revisadas. Bot (esquiva las púas yendo al hueco): nivel completo gana (97 s; en otra
+corrida cayó en la subida, la fragilidad conocida del bot), subida sola y cima sola ganan; controles (quietos, sin
+esquivar) caen al foso.
+

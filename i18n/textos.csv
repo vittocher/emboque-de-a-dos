@@ -86,3 +86,10 @@ BOSS_PHASE1,¡Lánzale el emboque al Tue Tue!,Throw your emboque at the Tue Tue!
 BOSS_PHASE2,¡Se escapa! ¡Suban!,It's getting away! Climb!
 BOSS_PHASE3,¡El último emboque!,The final emboque!
 BOSS_STUNNED,¡Mareado! ¡Ahora!,Dizzy! Now!
+BOSS_DAGGERS_COUNT,¡Juntaron %d sopaipillas en el camino!,You gathered %d sopaipillas along the way!
+BOSS_DAGGERS_NONE,No juntaron sopaipillas en el camino: solo les queda el emboque.,You didn't gather any sopaipillas along the way: you only have the emboque.
+BOSS_DAGGERS_USE,Ahora se las pueden lanzar al Tue Tue.,Now you can throw them at the Tue Tue.
+BOSS_DAGGER_P1,Jugador 1 lanza una sopaipilla,Player 1 throws a sopaipilla
+BOSS_DAGGER_P2,Jugador 2 lanza una sopaipilla,Player 2 throws a sopaipilla
+BOSS_DAGGERS_WARN,¡Ojo! También le pegan al compañero.,Careful! They also hit your partner.
+HUD_DAGGERS,Para lanzar: %d,To throw: %d

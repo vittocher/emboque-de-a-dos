@@ -38,6 +38,7 @@ const B_HURT := 6
 const B_ORBIT := 7
 const B_STUNNED := 9
 const B_PECK := 11
+const B_SPIKES := 12
 const M_IDLE := 0
 const M_FIGHT := 1
 const M_FOLLOW := 3
@@ -150,6 +151,13 @@ static func fight_tick(c, i: int, st: Dictionary) -> bool:
 	var step: Dictionary = b.step
 	var kind: String = step.get("do", "")
 	var px: float = pl.global_position.x
+	if kind == "spikes" and b.state == B_SPIKES and not c.vars.has("nododge"):
+		# Púas del piso: al hueco más cercano mientras avisan (y quieto ahí).
+		if em._throw_state == T_AIMING:
+			tap(c, i, st, "release")
+			return false
+		c._walk_to(who(i), pl, b.spike_safe_x(px), 4.0, 0.0)
+		return false
 	var attack: bool = (kind == "swoop" or kind == "gust") and b.state in [B_TELEGRAPH, B_SWOOP, B_GUST]
 	if attack and not c.vars.has("nododge"):
 		if em._throw_state == T_AIMING:

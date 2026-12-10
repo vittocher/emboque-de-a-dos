@@ -10,6 +10,11 @@ class_name BossFight
 ##    closeup se encienden), pero el Tue Tue sigue molestando: da vueltas y se tira en
 ##    picada a desparramar los extremos. Pegarle lo deja mareado unos segundos.
 ##
+## Sopaipillas para lanzar: al entrar se muestra cuántas juntaron en el resto del
+## juego (la suma del máximo de cada nivel) y con qué tecla se lanzan (p1_shoot /
+## p2_shoot). Salen como una daga (SopaipillaDagger): le pegan al Tue Tue igual que
+## el emboque lanzado, y también al compañero. El montón es de los dos.
+##
 ## Checkpoints: morir en la subida o en la cima recarga el nivel y retoma desde el
 ## comienzo de esa fase (el Tue Tue no se vuelve a pelear). Entrar desde el mapa o
 ## "Reiniciar" en la pausa empiezan de cero. El puntaje y las sopaipillas juntadas
@@ -39,6 +44,11 @@ enum Phase { INTRO, FIGHT, ESCAPE, CLIMB, SUMMIT, WON }
 @export_group("Pelea")
 ## Segundos antes de que aparezca el Tue Tue.
 @export var intro_time: float = 1.2
+## Al entrar desde el mapa: el cartel de las sopaipillas se lee este rato antes de
+## que aparezca el Tue Tue.
+@export var message_time: float = 5.0
+## Entre dos lanzamientos de sopaipilla del mismo jugador (s).
+@export var dagger_cooldown: float = 0.3
 
 @export_group("Subida")
 ## Altura (centro de la cámara) al empezar a subir y en la cima.
@@ -68,6 +78,14 @@ static var _checkpoint: Phase = Phase.FIGHT
 static var _saved_score := 0
 static var _saved_collected := 0
 static var _saved_taken: Array[String] = []
+static var _saved_ammo := -1
+
+## Sopaipillas que quedan para lanzar (de los dos) y con cuántas se empezó.
+var ammo := 0
+var ammo_total := 0
+var _cooldown := [0.0, 0.0]
+var _ammo_hud: ScoreHud
+var _message: Control
 
 var phase: Phase = Phase.INTRO
 
@@ -109,6 +127,9 @@ func _ready() -> void:
 		_bar.setup(_boss.max_hp)
 	_make_ceiling()
 	_make_banner()
+	ammo_total = gathered_sopaipillas()
+	ammo = ammo_total
+	_make_ammo_hud()
 	# Lo de la cima se enciende recién al llegar arriba.
 	if _win != null:
 		_win.active = false
@@ -125,7 +146,9 @@ func _ready() -> void:
 		Phase.SUMMIT:
 			_restore(Phase.SUMMIT)
 		_:
+			_saved_ammo = -1
 			_set_phase(Phase.INTRO)
+			_show_message()
 
 # --- Fases ---
 
@@ -158,9 +181,11 @@ func _set_phase(p: Phase) -> void:
 
 func _physics_process(delta: float) -> void:
 	_t += delta
+	_update_daggers(delta)
 	match phase:
 		Phase.INTRO:
-			if _t >= intro_time:
+			if _t >= (message_time if _message != null else intro_time):
+				_hide_message()
 				_set_phase(Phase.FIGHT)
 		Phase.ESCAPE:
 			if _t >= climb_delay:
@@ -237,6 +262,7 @@ func _on_boss_stunned() -> void:
 
 func _save_checkpoint(p: Phase) -> void:
 	_checkpoint = p
+	_saved_ammo = ammo
 	if _score != null:
 		_saved_score = _score.score
 		_saved_collected = _score.collected
@@ -254,6 +280,9 @@ func _restore(p: Phase) -> void:
 			c.queue_free()
 	if _score != null:
 		_score.restore(_saved_score, _saved_collected)
+	if _saved_ammo >= 0:
+		ammo = mini(_saved_ammo, ammo_total)
+		_refresh_ammo()
 	if p == Phase.CLIMB:
 		_place(0, climb_spawn_p1, 170.0)
 		_place(1, climb_spawn_p2, 170.0)
@@ -299,11 +328,112 @@ func _place(i: int, pos: Vector2, rope: float) -> void:
 func debug_start(p: Phase) -> void:
 	if _bar != null:
 		_bar.hide()
+	_hide_message()
+	_saved_ammo = -1
 	_saved_taken.clear()
 	_saved_score = 0
 	_saved_collected = 0
 	_ceiling.global_position.y = (camera_start_y if p == Phase.CLIMB else camera_top_y) - 360.0
 	_restore.call_deferred(p)
+
+# --- Sopaipillas para lanzar ---
+
+## Las sopaipillas juntadas en el resto del juego: la suma del máximo de cada nivel.
+static func gathered_sopaipillas() -> int:
+	var total := 0
+	for level in LevelCatalog.LEVELS:
+		if level.id != "jefe":
+			total += ScoreBoard.best_collected(level.id)
+	return total
+
+func _update_daggers(delta: float) -> void:
+	for i in 2:
+		_cooldown[i] = maxf(0.0, _cooldown[i] - delta)
+		if Input.is_action_just_pressed("p%d_shoot" % (i + 1)):
+			throw_dagger(i)
+
+## Lanza una sopaipilla desde la mano del jugador [param i] (0 o 1) hacia donde mira.
+func throw_dagger(i: int) -> bool:
+	var pl := _players[i]
+	var active := phase == Phase.FIGHT or phase == Phase.ESCAPE or phase == Phase.CLIMB or phase == Phase.SUMMIT
+	if not active or _cooldown[i] > 0.0 or pl.is_stunned() or LevelFlow.is_over(get_tree()):
+		return false
+	if ammo <= 0:
+		Sfx.play(&"ui_locked", 1.0, -6.0)
+		_cooldown[i] = dagger_cooldown
+		return false
+	ammo -= 1
+	_cooldown[i] = dagger_cooldown
+	var dagger := SopaipillaDagger.new()
+	dagger.dir = pl.facing
+	dagger.thrower = pl
+	dagger.boss = _boss
+	dagger.position = (pl.get_node(^"RopeAnchor") as Node2D).global_position + Vector2(pl.facing * 18.0, 0)
+	owner.add_child(dagger)
+	Sfx.play(&"throw", 1.25)
+	_refresh_ammo()
+	if _ammo_hud != null:
+		_ammo_hud.bump()
+	return true
+
+func _make_ammo_hud() -> void:
+	var ui := get_node_or_null(^"../UI") as CanvasLayer
+	if ui == null:
+		return
+	_ammo_hud = (load("res://scenes/ui/hud_score.tscn") as PackedScene).instantiate() as ScoreHud
+	_ammo_hud.name = "AmmoHud"
+	ui.add_child(_ammo_hud)
+	# Debajo de la placa de puntaje (arriba a la derecha).
+	_ammo_hud.offset_top += 56.0
+	_ammo_hud.offset_bottom += 56.0
+	_refresh_ammo()
+
+func _refresh_ammo() -> void:
+	if _ammo_hud != null:
+		_ammo_hud.text = tr("HUD_DAGGERS") % ammo
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED:
+		_refresh_ammo()
+
+## Cartel al entrar: cuántas sopaipillas juntaron, que se le pueden lanzar al Tue Tue
+## y con qué tecla lanza cada uno (con el estilo de los carteles de controles).
+func _show_message() -> void:
+	var ui := get_node_or_null(^"../UI") as CanvasLayer
+	if ui == null:
+		return
+	var hint := (load("res://scenes/ui/level_hint.tscn") as PackedScene).instantiate() as LevelHint
+	hint.font_size = 22
+	if ammo_total > 0:
+		hint.rows = PackedStringArray(["BOSS_DAGGERS_USE", "@p1_shoot BOSS_DAGGER_P1",
+			"@p2_shoot BOSS_DAGGER_P2", "BOSS_DAGGERS_WARN"])
+	var holder := CenterContainer.new()
+	holder.set_anchors_preset(Control.PRESET_FULL_RECT)
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	holder.add_child(hint)
+	ui.add_child(holder)
+	# El título con el número (armado acá: los textos de las filas son claves sueltas).
+	var title := Label.new()
+	title.text = tr("BOSS_DAGGERS_COUNT") % ammo_total if ammo_total > 0 else tr("BOSS_DAGGERS_NONE")
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_override("font", ControlsPanel.bold_font())
+	title.add_theme_font_size_override("font_size", 30)
+	title.add_theme_color_override("font_color", Color(1.0, 0.86, 0.45))
+	var list := hint.get_child(0)
+	list.add_child(title)
+	list.move_child(title, 0)
+	_message = holder
+	holder.modulate.a = 0.0
+	create_tween().tween_property(holder, "modulate:a", 1.0, 0.35)
+
+func _hide_message() -> void:
+	if _message == null:
+		return
+	var m := _message
+	_message = null
+	var tw := create_tween()
+	tw.tween_property(m, "modulate:a", 0.0, 0.4)
+	tw.tween_callback(m.queue_free)
 
 # --- Techo invisible y carteles ---
 
