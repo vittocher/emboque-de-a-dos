@@ -407,3 +407,6 @@ este cambio: falla previa del bot).
 
 Sin `video/final.ogv`: pasa a la victoria al instante (0,09 s) con un aviso. Con un video de prueba: se reproduce,
 una tecla a los 2 s lo salta y a los 2,54 s está la victoria. El jefe usa `victory_scene = ending.tscn`.
+Videos del equipo puestos (intro v6, 87 s, y final v2, 45 s; los dos Theora 1280×720 24 fps + Vorbis): la intro se
+salta con una tecla y pasa al menú; el final corre entero y a los 45,6 s pasa solo a la victoria. Capturas dentro del
+juego (opengl3) con la imagen de cada video y el aviso para saltar.

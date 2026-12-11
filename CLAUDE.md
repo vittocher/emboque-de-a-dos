@@ -264,7 +264,7 @@ shaders/           madera_boton.gdshader (madera procedural de los botones: veta
                    fondo con menos protagonismo. destello.gdshader (estrella de luz para partículas) y
                    confeti.gdshader (papelito que gira en 3D fingido): los de la animación del emboque.
                    vineta.gdshader: viñeta de pantalla completa (subida de tensión).
-video/             intro.ogv (Ogg Theora: el único formato de video de Godot) + README.md con cómo convertirlo.
+video/             intro.ogv y final.ogv (Ogg Theora: el único formato de video de Godot) + README.md con cómo convertirlo.
 audio/             cueca.ogg (música, la pone SettingsManager) y sfx/: efectos placeholder (WAV 22 kHz mono):
                    step, jump, die, hook, swing, box_push (loop), grab, throw, plate, gate, wind (loop), los
                    de la animación del emboque: emboque_click, sparkle, confetti_pop, y los del Tue Tue:
