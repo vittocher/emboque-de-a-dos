@@ -66,9 +66,15 @@ casas pareadas (se repite cada 3 casas; cada casa con su color) y la Bodega de u
 en repisas distintas para que no se note el espejo).
 
 **Desenfoque:** poco, para que se note que son fotos (feedback). Las capas traen la mitad del desenfoque horneado de
-antes y el shader `fondo.gdshader` va con `blur` 0,9 (antes 1,5) en `scenes/background.tscn`. Los muros de la Bodega
-son un riel de aluminio real (`fotos/bodega/perfil_aluminio.jpg`), enderezado, sin el tinte del soporte de bronce y
-cepillado a lo largo; `pared` lleva ranuras en los dos cantos y `pared_delgada` solo la parte ranurada.
+antes y el shader `fondo.gdshader` va con `blur` 0,9 (antes 1,5) en `scenes/background.tscn`.
+
+**Muros de la Bodega:** perfiles de aluminio ranurados (tipo T) dibujados por el generador (`perfil()`): cantos
+redondeados, ranuras oscuras con bisel (el de la derecha brilla: luz de la izquierda), cepillado fino a lo largo y el
+grano de la foto del riel (`fotos/bodega/perfil_aluminio.jpg`). Cada cuadro es un tramo: junta arriba y abajo (al
+repetirse, la unión entre dos tramos; en el muro cae justo en su borde de arriba) y un tornillo de botón en cada ranura
+junto a ella. `pared` (80×320, tramos de 240 en un muro de 60) es la cara de un perfil 40×80, con dos ranuras;
+`pared_delgada` (48×576, tramos de 192 en un muro de 16) es un 20×20 con una. Antes eran la foto estirada a lo
+largo y se leían como rayas.
 
 ## Rehacerlos
 

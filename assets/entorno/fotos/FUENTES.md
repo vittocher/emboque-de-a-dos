@@ -49,7 +49,7 @@ Las vistas de Poly Haven salen de sus panoramas (HDRI) proyectados a 1920×1080;
 | `lejana_muro_humedad.jpg` | Muro con manchas de humedad y pintura saltada | [garage](https://polyhaven.com/a/garage) | CC0 |
 | `textura_concrete_wall_006.jpg` | Muro de cemento sucio (se repite sin costura) | [concrete_wall_006](https://polyhaven.com/a/concrete_wall_006) | CC0 |
 | `media_estante_cajones.jpg` | Estante de frente con cajoncitos, cajas y botellas (lo usa el fondo de la Bodega) | [small_workshop](https://polyhaven.com/a/small_workshop) | CC0 |
-| `perfil_aluminio.jpg` | Riel de aluminio ranurado (perfil T) visto de lado, enderezado y recortado de la foto (lo usan los muros de la Bodega) | [Hilti_Schienen_Eckverbinder_85°.jpg](https://commons.wikimedia.org/wiki/File:Hilti_Schienen_Eckverbinder_85%C2%B0.jpg) | CC0 |
+| `perfil_aluminio.jpg` | Riel de aluminio ranurado (perfil T) visto de lado, enderezado y recortado de la foto (da el grano de los perfiles de los muros de la Bodega; la forma la dibuja el generador) | [Hilti_Schienen_Eckverbinder_85°.jpg](https://commons.wikimedia.org/wiki/File:Hilti_Schienen_Eckverbinder_85%C2%B0.jpg) | CC0 |
 
 ## Para seguir buscando
 

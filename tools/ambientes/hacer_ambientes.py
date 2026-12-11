@@ -774,27 +774,7 @@ def bodega():
                       "piso_right": ("r", 0), "piso_neutral_1": ("", 0), "piso_neutral_2": ("", 2)}.items():
         img, aa2 = caja(e, v); save(A, n, img, aa2)
     piece_stats("bodega piso canto", img, aa2, (2, 12)); piece_stats("bodega piso cara", img, aa2, (20, 72))
-    # Muro: riel de aluminio ranurado real (perfil T, foto CC0) puesto de pie. La foto viene
-    # enderezada (a lo largo = x); se le quita la luz a lo largo, el tinte cálido del soporte
-    # de bronce, y queda gris aluminio apenas frío.
-    def aluminio(rows, outline, mirror=False):
-        al = load("bodega/perfil_aluminio.jpg")[rows[0]:rows[1]]
-        if mirror: al = np.concatenate([al[::-1], al], 0)                     # ranuras a los dos lados
-        L = lab(al); L0 = L[..., 0]
-        lo = cv2.GaussianBlur(L0, (0, 0), sigmaX=60, sigmaY=.1)
-        L[..., 0] = L0 - (lo - L0.mean(1, keepdims=True)) * .6                # sin la luz a lo largo
-        L[..., 1] *= .12; L[..., 2] = L[..., 2] * .12 - 1.5
-        L = cv2.GaussianBlur(L, (0, 0), sigmaX=16, sigmaY=1.0)                 # cepillado: vetas a lo largo
-        p = np.rot90(rgb(L), -1)                                               # filas = a lo largo
-        p = seamless_v(resize(p, 80, 360), 40)
-        p = grade(p, "#9C9E9B", Lstd=10, k=1, Lmax=82, Lmin=38)
-        p[:, :outline] *= .55; p[:, -outline - 1:] *= .45                    # canto: se lee como pieza
-        p[:, outline:outline + 2] *= 1.12
-        return p
-    tw = aluminio((0, 400), 3, mirror=True)
-    save(A, "pared", tw); piece_stats("bodega pared", tw, np.ones(tw.shape[:2]), (0, 320))
-    pd = aluminio((200, 400), 4)                                               # solo la parte ranurada
-    save(A, "pared_delgada", pd)
+    bodega_muros()
     # Relleno: pila de cajas de distintos tamaños, más oscura (L 50-58), repetible.
     rl = np.zeros((320, 320, 3), np.float32); rr = np.random.default_rng(4); y = 0
     for hh in (100, 120, 100):
@@ -808,6 +788,83 @@ def bodega():
             x += w
         y += hh
     save(A, "relleno", rl)
+
+def perfil(w, h, ranuras, junta, seed):
+    """Perfil de aluminio ranurado (tipo T) visto de lado, de pie: x = a lo ancho, y = a lo largo.
+    ranuras = 1 (perfil 20x20) o 2 (cara de un 40x80). Cada cuadro es un tramo: junta arriba y
+    abajo (al repetirse, la unión entre dos tramos) y un tornillo de botón en cada ranura junto a
+    ella. Luz de arriba a la izquierda."""
+    s = 4; W2, H2 = w * s, h * s
+    u = (np.arange(W2, dtype=np.float32) + .5) / W2
+    # Corte transversal: tramos (desde, hasta, tipo) de izquierda a derecha.
+    if ranuras == 1:
+        cortes = [0, .07, .30, .35, .65, .70, .93, 1]
+    else:
+        cortes = [0, .04, .17, .20, .36, .39, .61, .64, .80, .83, .96, 1]
+    tipos = (["borde_l"] + ["cara", "bisel_l", "ranura", "bisel_r"] * ranuras + ["cara", "borde_r"])
+    L = np.zeros(W2, np.float32); hueco = np.zeros(W2, np.float32)
+    for (a, b), t in zip(zip(cortes[:-1], cortes[1:]), tipos):
+        m = (u >= a) & (u < b); v = (u[m] - a) / (b - a)
+        if t == "borde_l":   L[m] = .50 + .48 * np.sin(np.clip(v * 1.3, 0, 1) * np.pi / 2)    # canto redondo con brillo
+        elif t == "borde_r": L[m] = .74 - .46 * v ** 1.4                                    # canto en sombra
+        elif t == "cara":    L[m] = .80 + .06 * np.sin(v * np.pi)                           # cara plana, satinada
+        elif t == "bisel_l": L[m] = .62 - .22 * v                                           # baja hacia la ranura: mira a la derecha
+        elif t == "bisel_r": L[m] = .97 - .12 * v                                           # mira a la izquierda: brilla
+        else:                                                                                # adentro de la ranura
+            L[m] = .13 + .16 * np.clip((v - .25) / .75, 0, 1) ** .8 - .04 * np.sin(v * np.pi) ** 8
+            hueco[m] = 1
+    # El fondo de la T (la pared del perfil) se asoma al medio de la ranura.
+    if ranuras == 2:
+        for c in (.475, .525): L[np.abs(u - c) < .006] *= .55                               # surco central
+    L *= 1.04 - .08 * u                                                                     # luz desde la izquierda
+    img = np.repeat(L[None, :], H2, 0)
+    # Cepillado: vetas finas a lo largo (repetibles: se envuelve en y).
+    r = np.random.default_rng(seed)
+    n = r.standard_normal((H2, W2)).astype(np.float32)
+    pad = 160
+    n = np.concatenate([n[-pad:], n, n[:pad]], 0)                                          # envuelve en y
+    n = cv2.GaussianBlur(n, (0, 0), sigmaX=.6, sigmaY=40)[pad:-pad]
+    n /= n.std() + 1e-6
+    img = img * (1 + .035 * n * (1 - .6 * hueco[None, :]))
+    # Grano de la foto del riel (CC0): solo su textura fina, puesta a lo largo.
+    f = lab(load("bodega/perfil_aluminio.jpg"))[..., 0]
+    f = np.rot90(f - cv2.GaussianBlur(f, (0, 0), 6), -1)
+    f = cv2.resize(np.ascontiguousarray(f), (W2, H2), interpolation=cv2.INTER_CUBIC)
+    f = seamless_v(np.concatenate([f, f[:H2 // 6]], 0), H2 // 6)[:H2]
+    img = img * (1 + .012 * np.clip(f, -4, 4))
+    # Juntas entre tramos (arriba y abajo de cada cuadro).
+    j = junta * s
+    img[:j] *= .30; img[j:j + s] *= 1.18
+    img[-j:] *= .38; img[-j - s:-j] *= .85
+    # Tornillos de botón con hexágono, en cada ranura, cerca de las dos juntas.
+    yy, xx = np.mgrid[0:H2, 0:W2].astype(np.float32)
+    centros = [((a + b) / 2) for (a, b), t in zip(zip(cortes[:-1], cortes[1:]), tipos) if t == "ranura"]
+    R = (cortes[4] - cortes[3]) * W2 * .78                                                # radio del tornillo
+    for cx in centros:
+        for cy in (j + R * 1.9, H2 - j - R * 1.9):
+            X = cx * W2
+            d = np.hypot(xx - X, yy - cy) / R
+            sombra = np.clip(1.25 - np.hypot(xx - X - R * .25, yy - cy - R * .3) / R, 0, 1) ** 1.5
+            img *= 1 - .45 * sombra * (d > 1)
+            cab = np.clip((1 - d) * R / 1.5, 0, 1)                                          # borde suave
+            luz = .62 + .38 * np.clip(-((xx - X) * .6 + (yy - cy) * .8) / R, -1, 1)         # domo
+            luz = luz * (1 - .35 * np.clip((d - .75) / .25, 0, 1))                           # canto
+            hexa = np.maximum.reduce([np.abs((xx - X) * np.cos(a) + (yy - cy) * np.sin(a))
+                                      for a in (0, np.pi / 3, 2 * np.pi / 3)]) / R
+            luz = np.where(hexa < .32, .16 + .1 * np.clip((yy - cy) / R / .32, 0, 1), luz)   # llave allen
+            img = img * (1 - cab) + luz * cab
+    img = cv2.resize(img, (w, h), interpolation=cv2.INTER_AREA)
+    tinte = np.array([.93, .97, 1.02], np.float32)                                          # aluminio, apenas frío
+    return np.clip(img[..., None] * tinte * .9, 0, 1)
+
+def bodega_muros():
+    """Muros de la Bodega: perfiles de aluminio. `pared` (80x320: en un muro de 60 px, tramos de 240)
+    muestra la cara de un perfil 40x80, con dos ranuras; `pared_delgada` (48x576: en uno de 16 px,
+    tramos de 192) es un perfil 20x20 de una ranura. Antes eran la foto del riel estirada a lo largo
+    y se leían como rayas: ahora el perfil se dibuja y la foto solo pone el grano."""
+    tw = perfil(80, 320, 2, 3, 1)
+    save("bodega", "pared", tw); piece_stats("bodega pared", tw, np.ones(tw.shape[:2]), (0, 320))
+    save("bodega", "pared_delgada", perfil(48, 576, 1, 4, 2))
 
 def lab_back(F, x): return F
 

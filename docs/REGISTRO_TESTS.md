@@ -460,3 +460,10 @@ ambientes). PNG del juego optimizados sin pérdida (oxipng nivel 5, píxeles com
 sin diferencia visible (media 1,1/255). Reimportación sin errores; 94 escenas y recursos cargan; bot: tronco_1,
 peligro_1, caja_1, lanzar_1, viento_2 y level_2 ganados.
 
+## Perfiles de aluminio de la Bodega
+
+Los muros de la Bodega se veían como rayas estiradas (la foto del riel, sin nada a lo largo). Ahora `pared` y
+`pared_delgada` son perfiles ranurados dibujados por `tools/ambientes/hacer_ambientes.py` (`bodega_muros()`; solo se
+regeneraron esos dos archivos). Capturas de caja_3 y level_4 (antes y después, y ampliadas): muros de 16 px con una
+ranura y de 60 con dos, tornillos y juntas entre tramos visibles, junta oscura en el borde de arriba de cada muro;
+los muros bajos de level_4 quedan como dos perfiles lado a lado. Reimportación sin errores.

@@ -1252,6 +1252,7 @@ Hecho (el detalle de lo verificado con tests headless está en `docs/REGISTRO_TE
 - **Proyecto más liviano:** sin archivos redundantes (poses duplicadas, capturas viejas de `showcase/`, capas de
   ambientes y fotos sin usar), fotos de origen en JPG (170 → 25 MB), PNG optimizados sin pérdida y portadas y fondo
   por defecto importados con pérdida. El generador de ambientes quedó en `tools/ambientes/`.
+- **Muros de la Bodega como perfiles de aluminio** (ranuras, tornillos y juntas; antes, una foto estirada que se leía como rayas).
 - **Título de la portada pintado a pincel** (fuente Knewave, con veta y contorno café; `tools/portada/titulo.py`).
 - **Interfaz con la temática:** fuentes Titan One (títulos, botones, HUD) y Barlow Semi Condensed (texto), paneles de
   tabla con borde de cuerda, contornos y fundidos café; victoria sobre el ambiente del nivel ganado con banderines;
