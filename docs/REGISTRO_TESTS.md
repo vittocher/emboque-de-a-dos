@@ -395,3 +395,10 @@ cartel (es/en), escudo y púas revisadas. Bot (esquiva las púas yendo al hueco)
 corrida cayó en la subida, la fragilidad conocida del bot), subida sola y cima sola ganan; controles (quietos, sin
 esquivar) caen al foso.
 
+
+### Jefe: las púas del piso matan
+
+Las púas del piso ya no empujan: tocarlas recarga y retoma en el último checkpoint (`BossFight.kill`, el mismo camino
+que el abismo). Bot: con `--var=nospikes=1` (esquiva todo menos las púas) muere a los 20,5 s atribuido al BossFight;
+el plan normal pasa la pelea sin morir (la muerte posterior en la subida, `SpikesR8` a los 65 s, ocurre igual sin
+este cambio: falla previa del bot).

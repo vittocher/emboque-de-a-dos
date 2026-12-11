@@ -108,6 +108,7 @@ var _fired := false
 var _collectibles: Array[String] = []
 
 func _ready() -> void:
+	add_to_group(&"boss_fight")
 	_boss = get_node(boss_path) as TueTue
 	_camera = get_node(camera_path) as Camera2D
 	_background = get_node_or_null(background_path) as Node2D
@@ -227,12 +228,19 @@ func _check_abyss() -> void:
 	var limit := _cam_y + 360.0 + abyss_margin
 	for pl in _players:
 		if pl.global_position.y > limit:
-			_fired = true
-			Sfx.play(&"die")
-			triggered.emit(pl)
-			if reload_on_death:
-				LevelFlow.restart(get_tree())
+			kill(pl)
 			return
+
+## Muerte de un jugador en el nivel del jefe (abismo, púas del piso): recarga y
+## retoma en el último checkpoint, como una zona de muerte.
+func kill(pl: Node) -> void:
+	if _fired or LevelFlow.is_over(get_tree()):
+		return
+	_fired = true
+	Sfx.play(&"die")
+	triggered.emit(pl)
+	if reload_on_death:
+		LevelFlow.restart(get_tree())
 
 func _enable_summit() -> void:
 	if _win != null:

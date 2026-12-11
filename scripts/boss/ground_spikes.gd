@@ -3,7 +3,7 @@ class_name GroundSpikes
 
 ## Púas del piso (ataque del Tue Tue en la pelea, como en Hollow Knight): primero
 ## asoman en el piso, chiquitas y temblando (AVISO, no dañan); después salen hacia
-## arriba de golpe y ahí sí golpean a quien esté encima (Player.hurt). Entre los
+## arriba de golpe y ahí sí MATAN a quien esté encima (se retoma en el checkpoint). Entre los
 ## tramos de púas quedan huecos seguros: hay que pararse en uno durante el aviso.
 ## Va en el mundo, con la posición en la superficie del piso; la crea TueTue.
 
@@ -14,8 +14,6 @@ var rise_time := 0.08
 var hold_time := 0.7
 var retract_time := 0.3
 var height := 78.0
-## Empujón a quien pinchan (x hacia el hueco más cercano).
-var knockback := Vector2(220, -460)
 
 var _t := 0.0
 var _h := 0.0          # alto actual de las púas
@@ -70,10 +68,11 @@ func _hurt_players() -> void:
 		var feet := pl.global_position.y + 32.0
 		for s in segments:
 			if px + 20.0 > s.x and px - 20.0 < s.y and feet > global_position.y - _h:
-				var side := -1.0 if px < (s.x + s.y) * 0.5 else 1.0
-				if pl.hurt(Vector2(knockback.x * side, knockback.y)):
-					Sfx.play(&"boss_hit", 1.2, -4.0)
-				break
+				# Matan: se retoma en el último checkpoint (BossFight.kill).
+				var fight := get_tree().get_first_node_in_group(&"boss_fight")
+				if fight != null:
+					fight.kill(pl)
+				return
 
 func _draw() -> void:
 	var warn := _t < warn_time
