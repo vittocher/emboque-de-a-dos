@@ -14,6 +14,9 @@ const KEEP_MUSIC_SCENES := ["res://scenes/ui/victory.tscn"]
 const MUSIC_CROSSFADE := 1.2
 const DEFAULT_MASTER_VOLUME := 1.0
 const DEFAULT_MUSIC_VOLUME := 1.0
+## Ganancia fija de la música (lineal) bajo el slider: las pistas sonaban muy fuertes y obligaban a
+## bajarlas al entrar. Con el slider al 100 %, la música suena a un tercio (−9,5 dB).
+const MUSIC_BASE_GAIN := 1.0 / 3.0
 const DEFAULT_SFX_VOLUME := 1.0
 const DEFAULT_FULLSCREEN := false
 ## Nombres de los buses de audio (Master es el bus 0 del motor). Music y SFX
@@ -130,7 +133,7 @@ func _apply_bus_volume(bus_name: String, value: float) -> void:
 	# maxf evita -inf en linear_to_db(0), que silenciaría el bus para siempre.
 	var db := linear_to_db(maxf(value, 0.0001))
 	if bus_name == MUSIC_BUS:
-		db += _music_duck_db
+		db += linear_to_db(MUSIC_BASE_GAIN) + _music_duck_db
 	elif bus_name == SFX_BUS:
 		db += _sfx_duck_db
 	AudioServer.set_bus_volume_db(idx, db)

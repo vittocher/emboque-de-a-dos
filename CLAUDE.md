@@ -315,6 +315,9 @@ tools/ui/          hacer_ui.py dibuja el panel con cuerda (assets/ui/panel_cuerd
 tools/mapa/        hacer_mapa.py arma el fondo del mapa (assets/ui/mapa_fondo.png) con los fondos de los ambientes:
                    cuñas que salen del nivel 4 (Calle, Bodega, Estantes, Patio y arriba el cielo del atardecer
                    a la noche). Volver a correrlo si cambian los fondos o se mueven los nodos del mapa (HUB/RAYOS).
+tools/miniatura/   Miniatura para Newgrounds (miniatura_ancho.png 1920×1080, miniatura_cuadrada.png 1080×1080):
+                   hacer_miniatura.sh = render.gd (la escena con el arte del juego) + componer.py (sombras y
+                   el título a pincel de tools/portada/titulo.py). Tiene .gdignore: no entra al export.
 tests/             Bot de pruebas (ver "Bot de pruebas"): play_level.gd, run_all.sh, solutions/<nivel>.gd,
 tests/             Bot de pruebas (ver "Bot de pruebas"): play_level.gd, run_all.sh, run_controls.sh, monkey.gd + run_shortcuts.sh
                    (atajos), reach.py (alcance de saltos), solutions/<nivel>.gd,
@@ -362,7 +365,7 @@ El **jefe** tiene su propia pista, más intensa: "Vino Tinto" (cueca instrumenta
 
 ### Volumen y buses de audio
 
-Los buses están en **`default_bus_layout.tres`** (raíz del proyecto; Godot lo carga solo al arrancar): "Master" + **`"Music"`** y **`"SFX"`**, ambos con `send` hacia `"Master"`. `SettingsManager._ensure_buses()` queda solo como respaldo si faltara el archivo. Así Master es un fader general (afecta a los dos) y Música/Efectos se balancean aparte. `SettingsManager._start_music()` pone la cueca en el bus Music; `Sfx.gd` pone todo su pool de `AudioStreamPlayer` en el bus SFX; `push_box.gd` hace lo mismo con su sonido de arrastre. Tres sliders independientes ("General" / "Música" / "Efectos") en `ui/settings.tscn` y en el panel de pausa de cada nivel, guardados en `user://settings.cfg` (`audio/master_volume`, `audio/music_volume`, `audio/sfx_volume`).
+Los buses están en **`default_bus_layout.tres`** (raíz del proyecto; Godot lo carga solo al arrancar): "Master" + **`"Music"`** y **`"SFX"`**, ambos con `send` hacia `"Master"`. `SettingsManager._ensure_buses()` queda solo como respaldo si faltara el archivo. Así Master es un fader general (afecta a los dos) y Música/Efectos se balancean aparte. `SettingsManager._start_music()` pone la cueca en el bus Music; `Sfx.gd` pone todo su pool de `AudioStreamPlayer` en el bus SFX; `push_box.gd` hace lo mismo con su sonido de arrastre. Tres sliders independientes ("General" / "Música" / "Efectos") en `ui/settings.tscn` y en el panel de pausa de cada nivel, guardados en `user://settings.cfg` (`audio/master_volume`, `audio/music_volume`, `audio/sfx_volume`). La música lleva además una ganancia fija de 1/3 (`MUSIC_BASE_GAIN`, −9,5 dB) bajo el slider: al 100 % sonaba tan fuerte que había que bajarla al entrar.
 
 ### Arte y sonido (para diseño)
 
@@ -1305,6 +1308,7 @@ Hecho (el detalle de lo verificado con tests headless está en `docs/REGISTRO_TE
   como objetos con los que se interactúa y no como terreno.
 
 **Menús y presentación**
+- **Miniatura para Newgrounds** (`tools/miniatura/`, ancha y cuadrada): título a pincel, los dos jugadores con el emboque en el aire, sobre el patio al atardecer.
 - **Tráiler** en español e inglés (`trailer/`), regenerable con un comando cuando cambie el arte.
 - **Intro:** video de la historia al arrancar (`video/intro.ogv`), se salta con cualquier tecla, fundidos de entrada/salida; en web pide una tecla antes para que suene.
 - **Idiomas:** español e inglés (todo el texto en `i18n/textos.csv`, imágenes con texto por idioma), selector con bandera (Chile / Reino Unido) en el menú principal, Ajustes y pausa; agregar un idioma = una columna.

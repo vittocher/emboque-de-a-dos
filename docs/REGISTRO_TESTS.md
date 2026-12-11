@@ -546,3 +546,8 @@ Bot en los 6 niveles cambiados con salto 465/470/475: todos ganan con 470 y 475 
 placa_2 con 465 (TIMEOUT), placa_4 con 475 (Campana@CacaL), movil_2 con 465 (FireA), final con 465 (Fire) y peligro_3 con
 465 (Campana@CacaPillar): **igual con las escenas originales** (mismo resultado y momento), fallas previas del plan del bot.
 Controles (`run_controls.sh`) de caja_1, movil_2, peligro_3 y placa_2: siguen sin ganarse (OK).
+
+## Música a un tercio (`MUSIC_BASE_GAIN`)
+
+Headless: con el slider de Música en 0,19 el bus queda en 0,0633 lineal (= 0,19/3, −24,0 dB); con 0,5, 0,167; la bajada
+antes del emboque (`set_music_duck(-60)`) se suma igual (−75,6 dB) y el bus SFX queda en 0 dB. PASS.
