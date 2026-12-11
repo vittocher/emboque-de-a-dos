@@ -235,6 +235,8 @@ scripts/
   settings_manager.gd AUTOLOAD (SettingsManager): volúmenes, buses de audio, pantalla completa, idioma, música,
                    persistencia.
                    stop_music() / play_music(fade) (la intro calla la cueca mientras corre el video).
+                   play_track(ruta): cambia de pista con fundido cruzado; se llama sola al cambiar de escena
+                   (ver "Música por rama").
                    set_music_pitch(p): tono/velocidad de la música (lo usa la cámara lenta del closeup).
                    set_music_duck(db) / set_sfx_duck(db): bajada temporal de los buses Music / SFX sin tocar el
                    volumen de Ajustes (el silencio antes del golpe, TensionFx).
@@ -280,7 +282,8 @@ shaders/           madera_boton.gdshader (madera procedural de los botones: veta
                    confeti.gdshader (papelito que gira en 3D fingido): los de la animación del emboque.
                    vineta.gdshader: viñeta de pantalla completa (subida de tensión).
 video/             intro.ogv (Ogg Theora: el único formato de video de Godot) + README.md con cómo convertirlo.
-audio/             cueca.ogg (música, la pone SettingsManager) y sfx/: efectos placeholder (WAV 22 kHz mono):
+audio/             cueca.ogg (música de menús y mapa), musica/cueca_01..07.mp3 (una por rama) y musica/jefe.mp3
+                   (ver "Música por rama") y sfx/: efectos placeholder (WAV 22 kHz mono):
                    step, jump, die, hook, swing, box_push (loop), grab, throw, plate, gate, wind (loop), los
                    de la animación del emboque: emboque_click, sparkle, confetti_pop, y los del Tue Tue:
                    tuetue (grito), boss_hit, gust (ráfaga), swoop (picada).
@@ -317,6 +320,37 @@ EmboqueDA2 Concepto.pdf  Documento de concepto del juego.
 ```
 
 Autoloads (en `project.godot`): **`SettingsManager`** (volumen Master/Música/Efectos, pantalla completa, persistencia; va **primero** en la lista), **`ScoreBoard`** (puntaje entre escenas + highscore por nivel) **`Sfx`** (efectos de sonido, usa el bus SFX) y **`UiFx`** (respuesta de la interfaz y transiciones; va después de `Sfx`, que usa).
+
+### Música por rama (`SettingsManager` + `LevelCatalog.MUSIC_BY_BRANCH`)
+
+Menús, mapa e intro: `audio/cueca.ogg` (`SettingsManager.MENU_MUSIC`). Cada rama del mapa tiene su cueca, en
+`audio/musica/cueca_01..07.mp3`: un compilado de cuecas instrumentales **libres de uso, sin crédito obligatorio**
+(14:12 min, de YouTube) cortado en 7 canciones (1:12 a 3:05; cortes en 1:30,8 · 3:12,5 · 4:55,2 · 6:06,6 · 8:13,4 ·
+11:08,0, ubicados por silencios, tempo y timbre: el compilado no tiene pausas entre canciones). Cada pista trae fundido de
+entrada (0,3 s) y de salida (1,2 s) + 0,4 s de silencio, así el loop no salta. MP3 VBR ~120 kbps (el ffmpeg de la Mac no
+trae libvorbis; Godot lee MP3 también en web), 15 MB en total.
+
+| Rama | Pista | | Rama | Pista |
+|---|---|---|---|---|
+| tronco | cueca_01 | | placa | cueca_05 |
+| peligro (+ level_2) | cueca_02 | | lanzar | cueca_06 |
+| movil | cueca_03 | | viento | cueca_07 |
+| caja (+ level_4) | cueca_04 | | final | cueca_01 |
+| | | | **jefe** | **jefe.mp3** |
+
+El **jefe** tiene su propia pista, más intensa: "Vino Tinto" (cueca instrumental en guitarra, aparte del compilado;
+3:02, recortados los silencios de las puntas y subida 4,2 dB con limitador para acercarse a las demás: −9,9 LUFS contra
+−7 a −8,3, con más dinámica). Al morir y retomar en un checkpoint sigue sin cortarse.
+
+- La pista se elige sola en `SceneTree.scene_changed` (`SettingsManager._track_for_scene`): nivel del catálogo → la de
+  su rama (`LevelCatalog.music_of`: `MUSIC_BY_BRANCH` por el prefijo del id, o `"music"` en la entrada);
+  `scenes/ui/` → la del menú, salvo la **victoria** (`KEEP_MUSIC_SCENES`), que sigue con la del nivel; escenas fuera del
+  catálogo (niveles de prueba) siguen con lo que sonaba.
+- **Misma pista = no se toca:** morir, Reintentar o pasar del final al jefe no la reinician.
+- **Pista distinta:** fundido cruzado de 1,2 s (`MUSIC_CROSSFADE`, tiempo real, también en la pausa) entre dos
+  `AudioStreamPlayer`. Cada pista **sigue desde donde quedó** (`_music_positions`; a menos de 5 s del final, desde el
+  principio). El tono de la cámara lenta se aplica a las dos.
+- **Cambiar la pista de una rama:** editar `MUSIC_BY_BRANCH`; de un nivel suelto, `"music": "res://..."` en su entrada.
 
 ### Volumen y buses de audio
 
@@ -1259,6 +1293,7 @@ Hecho (el detalle de lo verificado con tests headless está en `docs/REGISTRO_TE
   ajustes sobre el fondo del mapa.
 - **Menús:** principal (portada en el patio de fonda al atardecer, botones de madera, botón de idioma; sin Salir), mapa de niveles ramificado con progreso (fondo con una cuña por ambiente, alineadas con las ramas), ajustes con el tema de madera (y borrar progreso), pausa con el diseño del equipo, pantalla de victoria (Reintentar / Continuar, sopaipillas, highscore por nivel en `user://scores.cfg`).
 - **Audio:** autoload `Sfx` con 22 efectos placeholder (incluye click, brillo y pop de confetti del emboque y 8 de la interfaz), música (cueca, sigue en la pausa) y volumen por categoría (General / Música / Efectos, con muestra al mover Efectos).
+- **Música por rama:** 7 cuecas instrumentales libres de uso (una por rama; el final repite la primera) + una más intensa para el jefe ("Vino Tinto"), con fundido cruzado al cambiar de escena y cada pista retomando donde quedó (ver "Música por rama").
 - **Interfaz pulida** (autoload `UiFx`): todo botón/slider/lista con cursor de mano, foco con el mouse y sonidos de
   madera y cuerda (hover, click, confirmar, volver, bloqueado, abrir pausa, desbloquear); botones de madera con
   canto que se hunden, se aclaran, halo y destello al resaltar; perillas doradas; cambios de pantalla con fundido;
