@@ -12,12 +12,14 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="10_pause"]
 [ext_resource type="PackedScene" path="res://scenes/block.tscn" id="11_block"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hud_score.tscn" id="99_hud_score"]
+[ext_resource type="FontVariation" path="res://assets/ui/fuentes/titulo.tres" id="90_titulo"]
 
 [sub_resource type="LabelSettings" id="Settings_win"]
+font = ExtResource("90_titulo")
 font_size = 72
 font_color = Color(1, 0.95, 0.4, 1)
 outline_size = 14
-outline_color = Color(0.05, 0.06, 0.12, 1)
+outline_color = Color(0.16, 0.08, 0.03, 1)
 
 [node name="LevelBase" type="Node2D"]
 

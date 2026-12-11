@@ -37,6 +37,8 @@ static func plan(ctx) -> Dictionary:
 			["walk_to", 1450.0, 4], ["wait", 0.3],
 			["press", "right"], ["tap", "jump"], ["until", func(c): return c.p(2).global_position.x > 1570.0, 2.0], ["release", "right"], ["wait_floor"]] + push_until_stuck(2, -1)
 			+ climb(2, -1, 1186, 1140, 724) + climb(2, -1, 1130, 1060, 634)
-			+ M.path(2, [[1090, 1250], [1400, 1470], [1450, 1345], [1360, 1495], [1470, 1300], [1265, 1150], [1110, 960]])
+			# En V2 (brasa a la izquierda) pararse cerca del borde derecho: el palito pasa por encima de
+			# la cabeza al subir y cae colgando del lado izquierdo (1345/1360 lo dejaba en la brasa).
+			+ M.path(2, [[1090, 1250], [1400, 1470], [1450, 1365], [1375, 1495], [1470, 1300], [1265, 1150], [1110, 960]])
 			+ [["hang", 848], ["rope", r], ["wait", 0.8], ["sync", "listos"], ["swing", 848, -m, 24]],
 	}

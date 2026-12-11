@@ -124,9 +124,14 @@ El "click" de zoom de la cámara y las piezas pegadas se ajustan en el Inspector
 
 | Qué | Archivo | Escena | Notas |
 |---|---|---|---|
-| Portada del menú principal (título y controles dibujados) | `assets/ui/portada.png` (español) y `assets/ui/en/portada.png` (inglés) | `scenes/ui/main_menu.tscn` | Tiene el ambiente de los niveles y se **genera**: el título, los personajes, el emboque y los controles salen de la portada original del equipo (`assets/ui/alternativos/portada_original.png` y `en/portada_original.png`). Para cambiar algo de eso, editar la original y correr `tools/portada/hacer_portada.sh`; para una portada hecha a mano, reemplazar directo `portada.png` (1920×1080). |
+| Portada del menú principal (título y controles dibujados) | `assets/ui/portada.png` (español) y `assets/ui/en/portada.png` (inglés) | `scenes/ui/main_menu.tscn` | Es el patio de fonda al atardecer (ambiente de los niveles) y se **genera**: el título, los personajes, el emboque y los controles salen de la portada original del equipo (`assets/ui/alternativos/portada_original.png` y `en/portada_original.png`). El título lo reescribe `tools/portada/titulo.py` a pincel (fuente Knewave en `tools/portada/fuentes/`, licencia OFL; colores, tamaño y giro arriba del script). Para cambiar algo de eso, editar la original y correr `tools/portada/hacer_portada.sh`; para una portada hecha a mano, reemplazar directo `portada.png` (1920×1080). |
 | Menú de pausa | `assets/ui/pause_menu.webp` (español) y `assets/ui/en/pause_menu.webp` (inglés) | `scenes/ui/pause_menu.tscn` | Ver "Menú de pausa" en CLAUDE.md. Los botones pintados tienen que quedar en el mismo lugar en todos los idiomas. |
 | Banderas de idioma (al lado del nombre en el botón de idioma del menú, en Ajustes y en la pausa) | `assets/ui/banderas/es.svg` (Chile) y `assets/ui/banderas/en.svg` (Reino Unido) | `Languages.flag_of` | SVG en 3:2; se importan al doble de tamaño con mipmaps. Una bandera por código de idioma: un idioma nuevo solo necesita su `<código>.svg`. |
+| Fuentes de la interfaz | `assets/ui/fuentes/` (`titulo.tres` = Titan One, `texto.tres` = Barlow Semi Condensed SemiBold, `texto_negrita.tres` = Barlow Bold; licencia OFL, con su `OFL_*.txt`) | todo el juego (`texto.tres` es la fuente por defecto del proyecto) | Para cambiar una fuente en todo el juego: poner el `.ttf` nuevo en esa carpeta y cambiar el `base_font` del `.tres`. Que tenga ñ, tildes y ¡. |
+| Paneles de madera con cuerda | `assets/ui/panel_cuerda.png` (384×384, 9 partes: margen 42, sombra 14) | `scenes/ui/panel_cuerda.tres` (Ajustes, pausa, victoria), `controls_panel.tscn`, `level_hint.tscn` | Se **genera** (`py -3.12 tools/ui/hacer_ui.py`). Si se reemplaza a mano: bordes y centro tienen que repetirse sin costura cada 300 px. |
+| Banderines de la victoria | `assets/ui/banderines.png` (1920×300) | `scenes/ui/victory.tscn` | Se genera con `tools/ui/hacer_ui.py`. |
+| Fondo de la victoria | (el `fondo.png` del ambiente del nivel ganado) | `scripts/ui/victory.gd` | Cambia solo con el ambiente. |
+| Fondo del mapa de niveles | `assets/ui/mapa_fondo.png` (1920×1080) | `scenes/ui/level_selector.tscn` | Se **genera** con los fondos de los ambientes (`py -3.12 tools/mapa/hacer_mapa.py`): una cuña por ambiente, alineadas con las ramas del mapa. Si se reemplaza a mano, que cada rama quede sobre su ambiente. |
 | Botones de madera, nodos del mapa | (procedurales: `shaders/madera_boton.gdshader`) | `scenes/ui/boton_madera.tscn`, `scenes/ui/level_node.tscn` | Colores de la madera en los parámetros del shader. |
 | Video de intro | `video/intro.ogv` | `scenes/ui/intro.tscn` | Arrastrar el video (mp4…) sobre `tools/convertir_video.bat` y listo. Ver `video/README.md`. |
 
@@ -174,7 +179,9 @@ nombre → archivo + volumen). Reemplazar el archivo con el mismo nombre (WAV u 
 | `ui_tick.wav` | Sliders de volumen y conteo del puntaje en la victoria (se le cambia el tono) |
 | `ui_open.wav` | Abrir la pausa (al cerrarla suena más grave) |
 | `ui_unlock.wav` | Nivel nuevo desbloqueado en el mapa / récord nuevo |
-| `audio/cueca.ogg` | Música |
+| `audio/cueca.ogg` | Música de los menús, el mapa y la intro |
+| `audio/musica/jefe.mp3` | Música del jefe (el Tue Tue) |
+| `audio/musica/cueca_01..07.mp3` | Música de cada rama de niveles (qué rama usa cuál: `MUSIC_BY_BRANCH` en `scripts/level_catalog.gd`). Para cambiar una, reemplazar el archivo con el mismo nombre (MP3 u OGG; si cambia la extensión, cambiar la ruta ahí). Se repite en loop: conviene que termine con un fundido corto. |
 
 Los efectos actuales son placeholders sintetizados con `tools/generate_sfx.py`.
 

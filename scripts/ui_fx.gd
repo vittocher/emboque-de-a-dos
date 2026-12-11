@@ -30,10 +30,10 @@ const SCENE_GRACE_MS := 300
 ## Acciones que mueven el foco (el foco que cambie por ellas suena).
 const NAV_ACTIONS: Array[StringName] = [&"ui_up", &"ui_down", &"ui_left", &"ui_right",
 	&"ui_focus_next", &"ui_focus_prev"]
-## Fundido entre pantallas (s) y su color (el azul de fondo de los menús).
+## Fundido entre pantallas (s) y su color (café oscuro, el de la madera de los menús).
 const FADE_OUT := 0.2
 const FADE_IN := 0.3
-const FADE_COLOR := Color(0.039, 0.059, 0.149)
+const FADE_COLOR := Color(0.07, 0.045, 0.03)
 
 var _last_hover_ms := -100000
 var _last_slider_ms := -100000

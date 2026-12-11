@@ -4,6 +4,7 @@
 [ext_resource type="Shader" path="res://shaders/madera_boton.gdshader" id="2_shader"]
 [ext_resource type="Script" path="res://scripts/ui/wood_plaque.gd" id="3_plaque"]
 [ext_resource type="Texture2D" path="res://assets/props/puntos/sopaipilla_1.png" id="4_icon"]
+[ext_resource type="FontVariation" path="res://assets/ui/fuentes/titulo.tres" id="90_titulo"]
 
 [sub_resource type="StyleBoxEmpty" id="Style_none"]
 
@@ -18,15 +19,12 @@ shader_parameter/wood_light = Color(0.52, 0.33, 0.17, 1)
 shader_parameter/gold = Color(0.98, 0.82, 0.3, 1)
 shader_parameter/gold_dim = Color(0.6, 0.43, 0.13, 1)
 
-[sub_resource type="FontVariation" id="Font_bold"]
-variation_embolden = 0.9
-
 [sub_resource type="LabelSettings" id="Settings_text"]
-font = SubResource("Font_bold")
+font = ExtResource("90_titulo")
 font_size = 22
 font_color = Color(1, 0.88, 0.5, 1)
 outline_size = 6
-outline_color = Color(0.03, 0.04, 0.1, 1)
+outline_color = Color(0.16, 0.08, 0.03, 1)
 
 [node name="HudScore" type="PanelContainer"]
 anchors_preset = 1

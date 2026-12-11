@@ -62,6 +62,8 @@ enum ThrowState { NONE, HELD, AIMING, FLYING, REELING }
 const HOLD_OFFSET := Vector2(8, 10)
 ## Tope de la velocidad de la mano que se le pasa a la cuerda (px/s).
 const MAX_ANCHOR_SPEED := 1200.0
+## Paso (px) con que el extremo sube buscando lugar libre al nacer dentro de un bloque.
+const SPAWN_STEP := 2.0
 ## Qué tan rápido llega el extremo a la mano al tomarlo (1/s).
 const REEL_SHARPNESS := 30.0
 ## Margen de tiempo sobre lo que tarda el vuelo en llegar a max_length (s).
@@ -106,12 +108,41 @@ func _ready() -> void:
 			_player.swing_jumped.connect(_unhook)
 			_player.jump_cut.connect(_on_jump_cut)
 			_player.hurt_taken.connect(_on_player_hurt)
-		_end.global_position = _anchor.global_position + Vector2(0, rope_length)
+		_end.global_position = _spawn_position()
 		_end.anchor_position = _anchor.global_position
 		_end.rope_length = rope_length
 		_end.constrained = true
 	var rules := LevelRules.of(get_tree())
 	_throw_enabled = rules != null and rules.throw_enabled and _player != null
+
+## Dónde nace el extremo: [member rope_length] bajo la mano (atravesando plataformas, como
+## la cuerda: así cuelga bajo la repisa en tronco_1). Si ese punto cae DENTRO de terreno o de
+## una caja, sube hasta quedar justo encima. Nacer dentro de un bloque lo dispara: en caja_1 el
+## piso de partida está a menos de rope_length de la mano de J1 y, con el muro de la izquierda
+## al lado, el extremo a veces salía volando fuera del nivel y J1 aparecía sin emboque.
+func _spawn_position() -> Vector2:
+	var from := _anchor.global_position
+	var target := from + Vector2(0, rope_length)
+	var space := get_world_2d().direct_space_state
+	var q := PhysicsShapeQueryParameters2D.new()
+	q.collision_mask = _end.collision_mask & ~(4 | 8)  # terreno y cajas (no el otro extremo)
+	q.exclude = [_end.get_rid()]
+	var pos := target
+	while pos.y > from.y:
+		if not _end_overlaps(space, q, pos):
+			return pos
+		pos.y -= SPAWN_STEP
+	return target  # no hay lugar libre bajo la mano: como antes
+
+## true si el extremo, puesto en [param pos] (sin girar), toca algo de la máscara de [param q].
+func _end_overlaps(space: PhysicsDirectSpaceState2D, q: PhysicsShapeQueryParameters2D, pos: Vector2) -> bool:
+	for cs in _end.get_children():
+		if cs is CollisionShape2D and not cs.disabled and cs.shape != null:
+			q.shape = cs.shape
+			q.transform = Transform2D(0.0, pos) * cs.transform
+			if not space.intersect_shape(q, 1).is_empty():
+				return true
+	return false
 
 func _instance_end() -> void:
 	if end_scene == null:

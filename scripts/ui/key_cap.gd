@@ -23,16 +23,14 @@ const EDGE := 3.0
 
 var _text := ""
 var _arrow := Vector2.ZERO  # dirección si la tecla es una flecha
-var _font: FontVariation
+var _font: Font
 var _box: StyleBoxFlat
 var _edge_box: StyleBoxFlat
 
 func _init() -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE
 	size_flags_vertical = SIZE_SHRINK_CENTER
-	_font = FontVariation.new()
-	_font.base_font = ThemeDB.fallback_font
-	_font.variation_embolden = 0.8
+	_font = preload("res://assets/ui/fuentes/texto_negrita.tres")
 	_box = _make_box(CAP_COLOR)
 	_edge_box = _make_box(CAP_EDGE)
 

@@ -13,6 +13,8 @@ class_name TerrainArt
 ## para llenar justo el rectángulo). En juego oculta el Polygon2D "Visual" de cada
 ## cuerpo; en el editor lo deja debajo como referencia.
 ## Es @tool: al mover o redimensionar terreno en el editor, el arte se actualiza.
+## Si el nivel tiene ambiente (AmbientTheme: patio, calle, bodega…), sus piezas
+## reemplazan a las de acá (estas quedan para lo que el ambiente no trae).
 ## Para usarlo en un nivel basta instanciar scenes/terrain_art.tscn.
 
 ## Piso de un solo cuadro (tabla con ambos extremos). También es el respaldo si
@@ -31,6 +33,8 @@ class_name TerrainArt
 @export var thick_floor_height: float = 40.0
 ## Alto de la tabla de piso de arriba en los bloques gruesos (px).
 @export var floor_top_height: float = 24.0
+## Muros de este ancho o menos (px) usan la pieza delgada del ambiente, si la trae.
+@export var thin_wall_width: float = 30.0
 
 @export_group("Sombra")
 ## Sombra difusa de cada pieza de terreno sobre el fondo (la despega de la pared).
@@ -50,6 +54,8 @@ class_name TerrainArt
 const ART_PREFIX := "TerrainArt_"
 
 var _signature: Array = []
+## Ambiente del nivel (null = solo las texturas de acá).
+var _amb: AmbientTheme
 
 func _ready() -> void:
 	_build_all()
@@ -75,7 +81,7 @@ func _collect_shapes() -> Array[CollisionShape2D]:
 
 ## Lo que, si cambia, obliga a rehacer el arte (editor).
 func _compute_signature() -> Array:
-	var sig: Array = [floor_texture, floor_left, floor_middle, floor_right, wall_texture,
+	var sig: Array = [_amb, floor_texture, floor_left, floor_middle, floor_right, wall_texture,
 			thick_floor_height, floor_top_height, shadow_color, shadow_offset, shadow_radius,
 			ao_strength, ao_radius]
 	for cs in _collect_shapes():
@@ -85,6 +91,7 @@ func _compute_signature() -> Array:
 	return sig
 
 func _build_all() -> void:
+	_amb = AmbientTheme.for_level(get_parent())
 	_signature = _compute_signature()
 	for cs in _collect_shapes():
 		_build(cs)
@@ -106,7 +113,8 @@ func _build(cs: CollisionShape2D) -> void:
 		return
 	var size := rect.size * total_scale.abs()
 	var is_floor := size.x >= size.y
-	if (floor_texture if is_floor else wall_texture) == null:
+	var wall := _wall_tex()
+	if (_floor_tex() if is_floor else wall) == null:
 		return
 	# Contenedor en el lugar de la forma que deshace la escala: adentro, px reales.
 	# Va último entre los hijos del cuerpo, así se dibuja encima del Polygon2D.
@@ -118,16 +126,20 @@ func _build(cs: CollisionShape2D) -> void:
 	body.add_child(tiles)
 	_add_shadow(tiles, size)
 	if not is_floor:
-		_tile(tiles, size, Vector2.ZERO, wall_texture, false)
-	elif size.y > thick_floor_height and wall_texture != null:
+		var thin := _amb.thin_wall_texture if _amb != null else null
+		if thin != null and size.x <= thin_wall_width:
+			wall = thin
+		_tile(tiles, size, Vector2.ZERO, wall, false)
+	elif size.y > thick_floor_height and wall != null:
 		# Bloque grueso: una tabla de piso arriba y el cuerpo de tablas verticales
 		# (si no, se vería como varias tablas de piso apiladas, una estantería).
 		var top := Vector2(size.x, floor_top_height)
 		var body_size := Vector2(size.x, size.y - floor_top_height)
-		_tile(tiles, body_size, Vector2(0, floor_top_height * 0.5), wall_texture, false)
-		_tile(tiles, top, Vector2(0, -(size.y - floor_top_height) * 0.5), floor_texture, true)
+		var fill := _amb.fill_texture if _amb != null and _amb.fill_texture != null else wall
+		_tile(tiles, body_size, Vector2(0, floor_top_height * 0.5), fill, false)
+		_tile(tiles, top, Vector2(0, -(size.y - floor_top_height) * 0.5), _floor_tex(), true)
 	else:
-		_tile(tiles, size, Vector2.ZERO, floor_texture, true)
+		_tile(tiles, size, Vector2.ZERO, _floor_tex(), true)
 
 ## Sombra difusa de la pieza (en la capa de sombras: solo oscurece el fondo).
 func _add_shadow(tiles: Node2D, size: Vector2) -> void:
@@ -166,21 +178,37 @@ func _tile(parent: Node2D, size: Vector2, center: Vector2, tex: Texture2D, is_fl
 	for r in rows:
 		for c in cols:
 			var sprite := Sprite2D.new()
-			sprite.texture = _floor_piece(c, cols) if is_floor else tex
+			sprite.position = center - size * 0.5 + tile * Vector2(c + 0.5, r + 0.5)
+			# La variante depende del lugar en el mundo: la misma en cada carga.
+			var key := Vector2i((parent.global_position + sprite.position).round())
+			sprite.texture = _floor_piece(c, cols, key) if is_floor else tex
 			sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 			sprite.scale = tile / sprite.texture.get_size()
-			sprite.position = center - size * 0.5 + tile * Vector2(c + 0.5, r + 0.5)
 			parent.add_child(sprite)
 
 ## Pieza de piso para la columna [param c] de [param cols]: tabla completa si es una
 ## sola; si no, extremo izquierdo, tramos del medio y extremo derecho.
-func _floor_piece(c: int, cols: int) -> Texture2D:
+func _floor_piece(c: int, cols: int, key: Vector2i) -> Texture2D:
 	var piece: Texture2D = null
 	if cols > 1:
 		if c == 0:
-			piece = floor_left
+			piece = _amb.floor_left if _amb != null and _amb.floor_left != null else floor_left
 		elif c == cols - 1:
-			piece = floor_right
+			piece = _amb.floor_right if _amb != null and _amb.floor_right != null else floor_right
+		elif _amb != null and _amb.floor_middle != null:
+			piece = _amb.pick(_amb.floor_middle, _amb.floor_middle_variants, key)
 		else:
 			piece = floor_middle
-	return piece if piece != null else floor_texture
+	if piece != null:
+		return piece
+	if _amb != null and _amb.floor_texture != null:
+		return _amb.pick(_amb.floor_texture, _amb.floor_variants, key)
+	return floor_texture
+
+## Tabla de piso suelta (la del ambiente o la de acá).
+func _floor_tex() -> Texture2D:
+	return _amb.floor_texture if _amb != null and _amb.floor_texture != null else floor_texture
+
+## Textura de muros (la del ambiente o la de acá).
+func _wall_tex() -> Texture2D:
+	return _amb.wall_texture if _amb != null and _amb.wall_texture != null else wall_texture

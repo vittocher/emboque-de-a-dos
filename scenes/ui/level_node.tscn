@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/ui/level_node.gd" id="1_node"]
 [ext_resource type="Shader" path="res://shaders/madera_boton.gdshader" id="2_shader"]
 [ext_resource type="Texture2D" path="res://assets/props/puntos/sopaipilla_1.png" id="3_sopaipilla"]
+[ext_resource type="FontVariation" path="res://assets/ui/fuentes/titulo.tres" id="90_titulo"]
 
 [sub_resource type="ShaderMaterial" id="Mat_disco"]
 resource_local_to_scene = true
@@ -58,6 +59,7 @@ mouse_filter = 2
 theme_override_colors/font_color = Color(0.96, 0.93, 0.85, 1)
 theme_override_colors/font_outline_color = Color(0.12, 0.06, 0.03, 1)
 theme_override_constants/outline_size = 6
+theme_override_fonts/font = ExtResource("90_titulo")
 theme_override_font_sizes/font_size = 26
 horizontal_alignment = 1
 vertical_alignment = 1

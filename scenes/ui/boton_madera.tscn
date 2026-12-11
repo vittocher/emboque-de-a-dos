@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/ui/boton_madera.gd" id="1_bm"]
 [ext_resource type="Shader" path="res://shaders/madera_boton.gdshader" id="2_shader"]
+[ext_resource type="FontVariation" path="res://assets/ui/fuentes/titulo.tres" id="90_titulo"]
 
 [sub_resource type="ShaderMaterial" id="Mat_madera"]
 resource_local_to_scene = true
@@ -62,6 +63,7 @@ focus_mode = 0
 theme_override_colors/font_color = Color(0.96, 0.93, 0.85, 1)
 theme_override_colors/font_outline_color = Color(0.16, 0.08, 0.03, 1)
 theme_override_constants/outline_size = 5
+theme_override_fonts/font = ExtResource("90_titulo")
 theme_override_font_sizes/font_size = 24
 theme_override_styles/normal = SubResource("Empty")
 theme_override_styles/hover = SubResource("Empty")
