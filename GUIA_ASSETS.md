@@ -179,7 +179,9 @@ nombre → archivo + volumen). Reemplazar el archivo con el mismo nombre (WAV u 
 | `ui_tick.wav` | Sliders de volumen y conteo del puntaje en la victoria (se le cambia el tono) |
 | `ui_open.wav` | Abrir la pausa (al cerrarla suena más grave) |
 | `ui_unlock.wav` | Nivel nuevo desbloqueado en el mapa / récord nuevo |
-| `audio/cueca.ogg` | Música |
+| `audio/cueca.ogg` | Música de los menús, el mapa y la intro |
+| `audio/musica/jefe.mp3` | Música del jefe (el Tue Tue) |
+| `audio/musica/cueca_01..07.mp3` | Música de cada rama de niveles (qué rama usa cuál: `MUSIC_BY_BRANCH` en `scripts/level_catalog.gd`). Para cambiar una, reemplazar el archivo con el mismo nombre (MP3 u OGG; si cambia la extensión, cambiar la ruta ahí). Se repite en loop: conviene que termine con un fundido corto. |
 
 Los efectos actuales son placeholders sintetizados con `tools/generate_sfx.py`.
 

@@ -18,6 +18,26 @@ class_name LevelCatalog
 ##
 ## Para agregar un nivel: crear la escena (heredando scenes/levels/level_base.tscn)
 ## y agregar una entrada acá. "pos" es su lugar en el mapa (1280×720).
+##
+## Música: cada rama tiene su cueca (MUSIC_BY_BRANCH, la rama es lo que va antes del
+## "_" en el id). Una entrada con "music" usa esa pista en vez de la de su rama.
+
+## Pista de música de cada rama (audio/musica/: un compilado de cuecas instrumentales
+## libres de uso, cortado en canciones). Los menús y el mapa usan la cueca de siempre
+## (SettingsManager.MENU_MUSIC).
+const MUSIC_BY_BRANCH := {
+	"tronco": "res://audio/musica/cueca_01.mp3",
+	"peligro": "res://audio/musica/cueca_02.mp3",
+	"movil": "res://audio/musica/cueca_03.mp3",
+	"caja": "res://audio/musica/cueca_04.mp3",
+	"placa": "res://audio/musica/cueca_05.mp3",
+	"lanzar": "res://audio/musica/cueca_06.mp3",
+	"viento": "res://audio/musica/cueca_07.mp3",
+	# El final vuelve a la primera cueca del viaje.
+	"final": "res://audio/musica/cueca_01.mp3",
+	# El jefe tiene la suya, más intensa ("Vino Tinto", cueca instrumental en guitarra).
+	"jefe": "res://audio/musica/jefe.mp3",
+}
 
 const LEVELS: Array[Dictionary] = [
 	# --- Tronco: lo básico (moverse, la cuerda, los ganchos) ---
@@ -37,7 +57,8 @@ const LEVELS: Array[Dictionary] = [
 	{"id": "peligro_3", "scene": "res://scenes/levels/peligro_3.tscn",
 		"pos": Vector2(396, 226), "from": ["peligro_2"]},
 	{"id": "level_2", "scene": "res://scenes/level_2.tscn",
-		"pos": Vector2(314, 180), "from": ["peligro_3"], "ambient": "calle"},
+		"pos": Vector2(314, 180), "from": ["peligro_3"], "ambient": "calle",
+		"music": "res://audio/musica/cueca_02.mp3"},
 	# --- Rama: cajas ---
 	{"id": "caja_1", "scene": "res://scenes/levels/caja_1.tscn",
 		"pos": Vector2(550, 408), "from": ["tronco_4"]},
@@ -46,7 +67,8 @@ const LEVELS: Array[Dictionary] = [
 	{"id": "caja_3", "scene": "res://scenes/levels/caja_3.tscn",
 		"pos": Vector2(366, 460), "from": ["caja_2"]},
 	{"id": "level_4", "scene": "res://scenes/level_4.tscn",
-		"pos": Vector2(274, 486), "from": ["caja_3"], "ambient": "bodega"},
+		"pos": Vector2(274, 486), "from": ["caja_3"], "ambient": "bodega",
+		"music": "res://audio/musica/cueca_04.mp3"},
 	# --- Rama: lanzar ---
 	{"id": "lanzar_1", "scene": "res://scenes/levels/lanzar_1.tscn",
 		"pos": Vector2(722, 324), "from": ["tronco_4"]},
@@ -115,6 +137,20 @@ static func find_by_scene(scene_path: String) -> Dictionary:
 		if level.scene == scene_path:
 			return level
 	return {}
+
+## Pista de música del nivel (ruta), o "" si no es un nivel del catálogo.
+static func music_of(id: String) -> String:
+	var level := get_level(id)
+	if level.is_empty():
+		return ""
+	if level.has("music"):
+		return level.music
+	return MUSIC_BY_BRANCH.get(id.get_slice("_", 0), "")
+
+## Pista de música de la escena [param scene_path] ("" si no es un nivel del catálogo).
+static func music_for_scene(scene_path: String) -> String:
+	var level := find_by_scene(scene_path)
+	return "" if level.is_empty() else music_of(level.id)
 
 ## Número del nivel (1, 2, 3…) según su orden en el catálogo.
 static func number_of(id: String) -> int:
