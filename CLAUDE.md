@@ -1046,7 +1046,7 @@ trazado, todo nivel jugable necesita **estos nodos** (tomar `main.tscn` o
 - **Cajas** (`push_box.tscn`): instanciar y ubicar apoyada en el piso (centro = techo del piso − 32). No necesita nada más. Para ajustar el peso ante los extremos, cambiar `mass`; para la rapidez de empuje, `push_speed`.
 - **`LevelRules`** (nodo con `level_rules.gd`): mecánicas opcionales del nivel. Hoy solo `throw_enabled` (tomar y lanzar el emboque). Un nivel sin este nodo no tiene ninguna.
 
-**Ojo con el spawn:** el extremo nace `rope_length` (170 px) **debajo de la mano**. Si un jugador arranca parado en el suelo, el extremo nacería dentro del suelo: arrancar a los jugadores **en el aire** o sobre una plataforma alta (como hacen todos los niveles; `test_throw` los pone en y=460 y caen).
+**Ojo con el spawn:** el extremo nace `rope_length` (170 px) **debajo de la mano**. Atraviesa plataformas como la cuerda (en tronco_1 cuelga bajo la repisa), pero si ese punto cae DENTRO de terreno o de una caja, sube hasta quedar justo encima (`Emboque._spawn_position`): antes nacía DENTRO del bloque y la física lo expulsaba, a veces hacia arriba y a veces disparado fuera del nivel (en caja_1, J1 aparecía sin emboque 3 de cada 4 veces). Igual conviene arrancar a los jugadores **en el aire**, arriba de donde aterrizan (`test_throw` los pone en y=460 y caen), para que el extremo cuelgue.
 
 **Verificación al terminar un nivel** (lo que más se olvida):
 - [ ] `Background` (primer hijo) y `TerrainArt` instanciados.
@@ -1135,7 +1135,7 @@ trazado, todo nivel jugable necesita **estos nodos** (tomar `main.tscn` o
   y ≥ 80 px de suelo antes de cada peligro para tomar impulso.
 - **Pasillos de techo bajo** (130–146 px libres): el salto dura menos y cubre ~185 px; para que haya que pasar CAMINANDO (caca con el
   extremo en la mano), 90–110 px libres.
-- **El extremo nace `rope_length` bajo la mano y no puede nacer dentro de un bloque** (el jugador salió disparado a 1e14, placa_3)
+- **El extremo nace `rope_length` bajo la mano y no puede nacer dentro de un bloque** (el jugador salió disparado a 1e14, placa_3; ahora `_spawn_position` lo sube hasta quedar sobre el bloque)
   ni bajo el piso de partida: con piso delgado, `rope_length` = 80 en los dos Emboque (`l.rope()`), o partir parado sobre el piso.
 - **Un ascensor termina 1 px MÁS ARRIBA que la repisa y parte 2 px más abajo que la de salida:** con 2 px de escalón en
   contra, el jugador se queda pegado.
@@ -1283,6 +1283,7 @@ Hecho (el detalle de lo verificado con tests headless está en `docs/REGISTRO_TE
 - **Idiomas:** español e inglés (todo el texto en `i18n/textos.csv`, imágenes con texto por idioma), selector con bandera (Chile / Reino Unido) en el menú principal, Ajustes y pausa; agregar un idioma = una columna.
 - **HUD de madera** (estilo de los botones del menú): indicador "P · PAUSA" arriba a la izquierda (en todos los
   niveles, vía el PauseMenu; clic = pausar) y puntaje con la sopaipilla arriba a la derecha (salta al sumar).
+- **El extremo ya no nace dentro de un bloque** (si su punto cae dentro de uno, nace encima): en caja_1 J1 a veces aparecía sin emboque.
 - **Proyecto más liviano:** sin archivos redundantes (poses duplicadas, capturas viejas de `showcase/`, capas de
   ambientes y fotos sin usar), fotos de origen en JPG (170 → 25 MB), PNG optimizados sin pérdida y portadas y fondo
   por defecto importados con pérdida. El generador de ambientes quedó en `tools/ambientes/`.

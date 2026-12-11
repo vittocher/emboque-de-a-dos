@@ -483,3 +483,16 @@ Los muros de la Bodega se veían como rayas estiradas (la foto del riel, sin nad
 regeneraron esos dos archivos). Capturas de caja_3 y level_4 (antes y después, y ampliadas): muros de 16 px con una
 ranura y de 60 con dos, tornillos y juntas entre tramos visibles, junta oscura en el borde de arriba de cada muro;
 los muros bajos de level_4 quedan como dos perfiles lado a lado. Reimportación sin errores.
+
+## El extremo ya no nace dentro de un bloque (caja_1, J1 sin emboque)
+
+En caja_1 (nivel 9) el extremo nace `rope_length` (170) bajo la mano: y = 852, dentro del piso de partida (techo en
+820); junto al muro de la izquierda la física lo disparaba a x ≈ −4·10²⁵ en 15 de 20 cargas (J1 aparecía sin emboque).
+`Emboque._spawn_position`: si ese punto cae dentro de terreno o de una caja (con las formas reales del extremo), sube
+de a 2 px hasta quedar libre. Una primera versión, que paraba el extremo en el primer bloque ENTRE la mano y ese
+punto, rompía tronco_1, tronco_2 y peligro_2 (el extremo tiene que nacer atravesando la repisa, colgando debajo).
+Resultado: caja_1 0/20 cargas malas (J1 y J2); en los 30 niveles + main + level_3 solo se mueven los extremos que
+nacían dentro de un bloque (caja_1, caja_2, caja_3, placa_3, viento_2) y ninguno sale disparado. `run_all.sh`: 29/30;
+placa_3 vuelve a ganarse; `jefe` muere/agota el tiempo también con el código anterior (falla previa, sin relación).
+caja_1: el plan de J2 quedaba al límite en la isla con brasa (V2) y se corrió el aterrizaje a 1365 (gana con salto
+465, 470 y 475; antes perdía con 475).
