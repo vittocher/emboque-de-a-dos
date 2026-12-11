@@ -37,6 +37,8 @@ Redirigir la salida a un archivo y filtrar aparte evita cuelgues del pipe. Los a
 
 \* Solo en niveles con la mecánica de lanzar activada (ver "Tomar y lanzar el emboque").
 
+**Lanzar sopaipilla** (solo en el nivel del jefe): J1 `F`, J2 `K` (acciones `p1_shoot` / `p2_shoot`).
+
 Las acciones siguen el patrón `<prefix>_<accion>`: `_left`, `_right`, `_jump`, `_down` (S / flecha abajo), `_release` (soltar = alargar), `_pull` (tirar = acortar), `_throw` (lanzar). Usan `physical_keycode` (independiente del layout del teclado).
 
 **Esc** o **P** (acción `pause`) abre/cierra el **menú de pausa** en el nivel (ver `pause_menu.gd`). P existe porque en web, con pantalla completa, el navegador se queda con Esc para salir de ella y no llega al juego.
@@ -139,6 +141,8 @@ scenes/
 
   ui/intro.tscn          Intro: video de la historia (video/intro.ogv) al arrancar el juego; se salta con cualquier
                          tecla / clic / botón (mensaje abajo). Ver "Intro (video)".
+  ui/ending.tscn         Video del FINAL del juego (video/final.ogv): hereda ui/intro.tscn; lo pone el WinManager del
+                         jefe (`victory_scene`) al ganar y después pasa a la victoria. Sin el video, va directo a ella.
   ui/main_menu.tscn      Menú: portada (assets/ui/portada.png, con el título y los controles ya dibujados) de fondo
                          + botones Jugar / Ajustes (sin Salir: el juego es para web). La portada es el patio de
                          fonda al atardecer (ambiente patio_atardecer: banderines, ropa tendida, troncos con pasto,
@@ -281,15 +285,14 @@ shaders/           madera_boton.gdshader (madera procedural de los botones: veta
                    fondo con menos protagonismo. destello.gdshader (estrella de luz para partículas) y
                    confeti.gdshader (papelito que gira en 3D fingido): los de la animación del emboque.
                    vineta.gdshader: viñeta de pantalla completa (subida de tensión).
-video/             intro.ogv (Ogg Theora: el único formato de video de Godot) + README.md con cómo convertirlo.
-audio/             cueca.ogg (música de menús y mapa), musica/cueca_01..07.mp3 (una por rama) y musica/jefe.mp3
-                   (ver "Música por rama") y sfx/: efectos placeholder (WAV 22 kHz mono):
+video/             intro.ogv y final.ogv (Ogg Theora: el único formato de video de Godot) + README.md con cómo convertirlo.
+audio/             cueca.ogg (música, la pone SettingsManager) y sfx/: efectos placeholder (WAV 22 kHz mono):
                    step, jump, die, hook, swing, box_push (loop), grab, throw, plate, gate, wind (loop), los
                    de la animación del emboque: emboque_click, sparkle, confetti_pop, y los del Tue Tue:
                    tuetue (grito), boss_hit, gust (ráfaga), swoop (picada).
 i18n/              textos.csv: TODOS los textos del juego, una columna por idioma (ver "Idiomas").
 default_bus_layout.tres  Buses de audio Master / Music / SFX (ver "Volumen y buses de audio"). Obligatorio para web.
-tools/convertir_video.bat|.sh  Convierte el video de la intro a video/intro.ogv (ver "Intro (video)").
+tools/convertir_video.bat|.sh  Convierte el video de la intro a video/intro.ogv (ver "Intro (video)"); convertir_final.bat|.sh, el del final a video/final.ogv.
 tools/generate_sfx.py  Sintetiza los placeholders de audio/sfx (numpy): `python tools/generate_sfx.py [nombres]`
                    (sin nombres, todos; con nombres, solo esos, p. ej. `plate gate wind`).
 tools/generate_tuetue_art.py  Dibuja el arte provisorio del Tue Tue (Pillow + numpy): la cabeza (papel recortado) en
@@ -444,6 +447,10 @@ botones funcionan desde el primer cuadro.
 
 ### Intro (video) (`ui/intro.tscn` + `ui/intro.gd`)
 
+**Video del final** (`ui/ending.tscn`, hereda la intro): al embocar en el jefe se ve `video/final.ogv` (mismo formato y
+mismo `convertir_video`), se salta igual y pasa a la pantalla de victoria. En web no pide la tecla de antes
+(`wait_gesture_on_web = false`: el audio ya está desbloqueado) y no marca el fundido del menú (`fade_next_in = false`).
+
 Escena de arranque. Reproduce `video/intro.ogv` (export `video_path`) y luego pasa al menú; si el archivo no existe va directo al menú (nunca se traba; si hay un mp4 en `video/`, avisa cómo convertirlo). **Formato: Ogg Theora `.ogv`** (Godot 4 no lee mp4/webm): **`tools/convertir_video.bat`** (arrastrar el video encima; `.sh` en Mac/Linux) lo deja en 1280×720 máx., 30 fps, Theora q7 + Vorbis estéreo (detalles en `video/README.md`). Al agregar el video, commitear también el `intro.ogv.uid` que genera Godot; el mp4 original lo ignora `video/.gitignore`.
 
 - **Saltar:** cualquier tecla (no repetición), clic o botón de control, salvo los primeros `skip_guard_time` (0,35 s) para no saltarla con una tecla que venía apretada. Mensaje "Presiona cualquier tecla para saltar" abajo (aparece a los 0,6 s, pulsa suave entre 70 y 100 % de opacidad, en una píldora semitransparente para leerse sobre cualquier video). La tecla que salta se consume (no llega al menú).
@@ -497,7 +504,7 @@ viene de arriba a la izquierda: `VisualFx.LIGHT_OFFSET` = (5, 7).
 
 ### Coleccionables y puntaje (`collectible.gd` + `score_manager.gd`)
 
-Opcional por nivel. El **coleccionable** es un `Area2D` (`collision_layer = 0`, `mask = 14` = jugadores 2 + campana 4 + palito 8, `monitorable = false`) que al ser tocado por un `Player` **o un extremo del emboque** (`RopeEnd`; la cuerda no, es solo visual) busca el `ScoreManager` por el **grupo `"score_manager"`**, le suma `points` (export, default 100) y se autodestruye (`queue_free`). El **ScoreManager** (`Node`) guarda `score` y refresca un `Label` (`ScoreLabel`) vía su export `score_label`. Si hay coleccionables en un nivel, **tiene que haber un `ScoreManager`** (si no, el coleccionable hace `push_warning` y no suma). Un guard `_collected` evita sumar dos veces si un jugador y su extremo lo tocan en el mismo tick (`queue_free` es diferido). Un extremo en la mano no tiene colisiones, así que no recoge por sí solo (lo hace el cuerpo del jugador).
+Opcional por nivel. El **coleccionable** es un `Area2D` (`collision_layer = 0`, `mask = 14` = jugadores 2 + campana 4 + palito 8, `monitorable = false`) que al ser tocado por un `Player` **o un extremo del emboque** (`RopeEnd`; la cuerda no, es solo visual) busca el `ScoreManager` por el **grupo `"score_manager"`**, le suma `points` (export, default 1: el puntaje es la cantidad de sopaipillas; los récords guardados con la escala vieja de 100 se dividen por 100 al cargar) y se autodestruye (`queue_free`). El **ScoreManager** (`Node`) guarda `score` y refresca un `Label` (`ScoreLabel`) vía su export `score_label`. Si hay coleccionables en un nivel, **tiene que haber un `ScoreManager`** (si no, el coleccionable hace `push_warning` y no suma). Un guard `_collected` evita sumar dos veces si un jugador y su extremo lo tocan en el mismo tick (`queue_free` es diferido). Un extremo en la mano no tiene colisiones, así que no recoge por sí solo (lo hace el cuerpo del jugador).
 
 ### Caja empujable (`push_box.gd`)
 
@@ -580,7 +587,7 @@ mecánicas (minimalista): se descubren jugando. Los niveles que introducen un co
 (`LevelHint`) por jugador con sus teclas: tronco_2 (soltar / tirar cuerda) y lanzar_1 (lanzar).
 
 Mapa: nodos con el shader de madera de los botones (bloqueado = madera oscura sin número; disponible = anillo
-que late; completado = número dorado y una sopaipilla si se juntaron todas), cuerdas con la textura de la cuerda
+que late; completado = madera dorada y una sopaipilla si se juntaron todas; anillo verde = se lanza el emboque; **sin números**: el mapa no marca un orden, cada uno elige su camino, y ni el panel ni la victoria muestran el número del nivel), cuerdas con la textura de la cuerda
 del emboque (que cuelgan), panel abajo con nombre / récord / sopaipillas. Flechas o mouse + Enter. Tras una
 victoria nueva, las cuerdas hacia lo desbloqueado se "tienden" y los nodos aparecen. **F9** (solo en builds de
 desarrollo) desbloquea todo. Niveles del equipo que NO están en el mapa: `main`, `level_3` (el extremo nace bajo la plataforma
@@ -621,12 +628,13 @@ lo mueve `TueTue` según el modo. Todo es determinista (patrón fijo, sin azar):
 
 | Fase | Qué pasa |
 |---|---|
-| 1. Pelea (`FIGHT`) | Arena con fosos de púas a los costados. El Tue Tue repite `FIGHT_PATTERN`: **planea** en el centro (a tiro de un lanzamiento desde el piso: el alcance es `max_length` 320) y entre planeos **ataca**: PICADA a ras del piso (aviso: tiembla y chilla 0,9 s; empuja a quien toca hacia el foso del lado al que va, `swoop_knockback` bajo para pasar bajo los escalones) o RÁFAGA desde un costado (2,6 s: arrastra a los jugadores, `Player.add_push`, y a los extremos que cuelgan). Se esquiva saltando la picada y caminando contra la ráfaga. Un extremo **lanzado** (o a más de 550 px/s) que lo toca le quita una vida (5); tras un golpe ataca sin planear. Barra de vida (`BossBar`) arriba al centro. |
+| 1. Pelea (`FIGHT`) | Arena con fosos de púas a los costados. El Tue Tue repite `FIGHT_PATTERN`: **planea** en el centro (a tiro de un lanzamiento desde el piso: el alcance es `max_length` 320) y entre planeos **ataca**: PICADA a ras del piso (aviso: tiembla y chilla 0,9 s; empuja a quien toca hacia el foso del lado al que va, `swoop_knockback` bajo para pasar bajo los escalones) o RÁFAGA desde un costado (2,6 s: arrastra a los jugadores, `Player.add_push`, y a los extremos que cuelgan). Se esquiva saltando la picada y caminando contra la ráfaga. Un extremo **lanzado** (o a más de 550 px/s) o una **sopaipilla** que lo toca le quita una vida (5). Tras cada golpe se pone un **escudo mágico** (`MagicShield`, burbuja violeta; `shield_time` 2,6 s invencible: los golpes rebotan con un destello) y sube rápido arriba de la pantalla (`shield_flee_y`), así no se le pegan todos los golpes de una; después ataca sin planear. Planea a y 430–440: a la altura de la mano en lo alto de un salto (la sopaipilla va recta). **Púas del piso** (`GroundSpikes`, como en Hollow Knight): sube al centro, en el piso asoman puntitas que tiemblan con una grieta roja (aviso de 1,1 s, NO dañan) y después salen púas de 78 px que **matan** (`BossFight.kill`: se recarga y retoma en el último checkpoint, que en la pelea es su comienzo); tramos de 150 px con huecos seguros de 100 (dos distribuciones, `set` 0 / 1). Barra de vida (`BossBar`) arriba al centro. |
 | 2. Subida (`ESCAPE` → `CLIMB`) | Sin vidas escapa hacia arriba; a los 3 s la cámara sube sola (30 px/s; 60 si los dos van en la mitad de arriba) hasta la cima. Quien queda bajo el borde de abajo muere (`abyss_margin`) y un techo invisible sigue el borde de arriba (el que va adelante espera al otro). **Recorrido** (generado por código, se puede editar a mano), 17 saltos por lado para el salto de 115 px: la primera isla sobre el foso (angosta y pegada a la pared, para que en la pelea no ataje a quien la ráfaga bota al foso), una ola de islas de 70–85 px en 4 columnas (subidas de 70–80) y **dos torres con gancho** por lado a distintas alturas (izq. tras la 6.ª isla, der. tras la 2.ª): desde una repisa más ancha se lanza el emboque al gancho (54°, 304 px), se trepa la cuerda y se salta arriba (el gancho tiene `metadata/rehook_delay` 1,5: el extremo no lo vuelve a enganchar al saltar). Púas de 20 px en un borde de algunas islas. El Tue Tue ataca (`CLIMB_PATTERN`, descanso `climb_rest_time` 2,2 s): **picada** sobre un jugador (lo sigue `peck_track_time`, marca con una línea roja dónde cae y cae en vertical; vuelve a subir por la misma línea: se esquiva saltando a otra isla o corriéndose al otro borde) y **ráfaga** desde una esquina de arriba (`climb_gust_push` 170: caminar en contra). Pegarle con el emboque lanzado lo marea `climb_stun_time` (4 s, opcional). |
 | 3. Cima (`SUMMIT`) | **Sin cuenco** (decisión del equipo: los extremos no se juntan solos). Dos repisas delgadas con un hueco de 132 px y una **cortina** (muro de 68 px que cuelga del techo hasta 30 px sobre ellas): nadie cruza al lado del otro, la cortina frena a cada uno con la mano ~12 px más allá del borde de su repisa y los extremos cuelgan libres sobre el vacío a ~108 px (S ≈ 100: hay que balancearse **los dos a la vez**). Recién aquí se encienden `WinManager.active` y `CloseupManager.enabled` (+ `set_home` con el rectángulo de la cima). El Tue Tue no deja de atacar (`HARASS_PATTERN`, entre ataques una vuelta de `orbit_time` 1,6 s): **picadas** por las repisas a la altura del pecho (empujan, `summit_knockback`, alejando al jugador de la ranura y sacando su extremo del cuenco), **ráfagas** (arrastran a los jugadores, `summit_gust_push`, y soplan los extremos fuera del cuenco) y **caídas** bajo la cortina, donde cuelgan los extremos (golpean a quien esté pegado a ella y desparraman los extremos). Apenas los dos extremos se acercan (`react_radius` 80, dando vueltas o yendo a atacar) cae sobre ellos con un aviso corto (`dive_telegraph_time`). Se esquiva igual que en la arena (saltar la picada, caminar contra la ráfaga, alejarse de la cortina). Pegarle de un lanzamiento (la cortina tapa el lado del otro: cada uno le pega cuando pasa por su lado) lo deja **mareado** `stun_time` (8 s) en un rincón: la ventana para embocar (sin marearlo es casi imposible). Un empujón puede tirar a alguien de la repisa (si no cae en un escalón, muere y retoma en la cima). |
 | `WON` | Al embocar se va chillando (`beaten`); el WinManager sigue como en cualquier nivel. |
 
 **Tocarlo duele** en todo el nivel (`TueTue._touch_players`): `Player.hurt` = empujón hacia afuera del pájaro (`contact_knockback`, o el del ataque), **aturdido** `hurt_stun_time` 0,35 s (sin controles ni cuerda, estrellitas sobre la cabeza; si apuntaba, pierde la mira) y **parpadeo** `hurt_blink_time` 1,2 s en que no lo vuelven a golpear. **No hay vida.** Para que sea justo, el Tue Tue va a sus ataques por arriba (sube, cruza y baja recién al costado: `_set_via`) y tras la caída de la cima sube derecho por el hueco. Picadas a la altura del centro del jugador (`swoop_y` 588, `summit_line_dy` -92: se saltan).
+**Sopaipillas para lanzar:** al entrar desde el mapa, un cartel (con el estilo de `LevelHint`, 5 s antes de que aparezca el Tue Tue) dice cuántas sopaipillas juntaron en el resto del juego (`BossFight.gathered_sopaipillas()` = suma de `ScoreBoard.best_collected` de cada nivel menos el jefe), que se le pueden lanzar al Tue Tue, con qué tecla lanza cada uno y que también le pegan al compañero. El montón es de los dos (HUD "Para lanzar: N" bajo el puntaje). `SopaipillaDagger`: sale de la mano hacia donde mira, recta, a 1150 px/s, sin caer, 1,1 s; le pega al Tue Tue igual que el emboque lanzado (`TueTue.take_hit`: vida en la pelea, mareo en la subida y la cima) y al **compañero** (`Player.hurt`); se deshace contra el terreno. Cada **checkpoint guarda cuántas quedaban** (`_saved_ammo`): al morir vuelven esas; desde el mapa o "Reiniciar", todas.
 **Cuerdas al azar en la cima:** cada vez que desparrama los extremos (caída) o termina una ráfaga, a uno al azar le acorta la cuerda (`rope_shorten` 20–45 px: su extremo sube) y al otro se la alarga (`rope_lengthen` 15–75 px), en 0,35 s (`_shuffle_ropes`): hay que volver a encontrar los largos.
 
 **Checkpoints:** morir después de derrotarlo (la huida o la subida) o en la cima recarga y retoma al comienzo de esa fase (`BossFight._checkpoint`,
@@ -723,7 +731,7 @@ Soltarse: **saltar** (solo tenso) → `v_balanceo·swing_launch_multiplier` + `s
 
 **Activarla en un nivel:** agregar un nodo **`LevelRules`** (*Add Child Node → LevelRules*) y marcar **`throw_enabled`** en el Inspector. Sin ese nodo (o con la casilla apagada) el nivel no tiene la mecánica: todos los niveles viejos quedan igual. `LevelRules` se mete al grupo `"level_rules"` en `_enter_tree` (antes que cualquier `_ready`, así el orden en el árbol no importa) y `Emboque._ready` lo lee con `LevelRules.of(get_tree())`. Futuras mecánicas opcionales por nivel van como otra casilla en este mismo nodo.
 
-**Color de la mecánica (verde lima, `LevelRules.THROW_COLOR`):** el mapa de niveles NO lo usa (es minimalista: las mecánicas se descubren jugando; el primer nivel con lanzar, `lanzar_1`, trae un cartel con los controles). `LevelRules.scene_throw_enabled(escena)` sigue disponible (lee el `SceneState` sin instanciar). En la portada, la fila de controles de lanzar ahora dice "LANZAR" (antes "NIVELES VERDES").
+**Color de la mecánica (verde lima, `LevelRules.THROW_COLOR`):** en el mapa, los niveles donde se lanza el emboque llevan un **anillo verde sutil** pegado al borde del círculo (más tenue si están bloqueados), para saber de antemano si se puede lanzar. Sale del flag `"throw": true` de `LevelCatalog.LEVELS` (no se lee de la escena para no cargar los 30 niveles al abrir el mapa): **al activar `throw_enabled` en un nivel, poner también el flag**. El primer nivel con lanzar, `lanzar_1`, trae además un cartel con los controles. `LevelRules.scene_throw_enabled(escena)` sigue disponible (lee el `SceneState` sin instanciar). En la portada, la fila de controles de lanzar ahora dice "LANZAR" (antes "NIVELES VERDES").
 
 Estados en `emboque.gd` (`ThrowState`), sin tocar nada si la mecánica está apagada:
 
@@ -1259,6 +1267,9 @@ Hecho (el detalle de lo verificado con tests headless está en `docs/REGISTRO_TE
 - **Zonas de muerte** (jugador / emboque / ambos), **caja empujable**, **coleccionables + puntaje** (también los recoge el emboque).
 - **Mecánicas nuevas:** placas de presión, compuertas, plataformas móviles/ascensores, corrientes de aire (volantín), cuenco/embudo como meta.
 - **30 niveles en un mapa ramificado** (tronco + 6 ramas + final + jefe), todos ganados por el bot de pruebas (salvo `placa_3`, falla previa del bot). Escena base heredable y bloques con `size`. Todas las ramas tienen 4 niveles.
+- **Jefe: sopaipillas para lanzar** (las juntadas en el juego; F / K, como dagas, también le pegan al compañero; los checkpoints guardan cuántas quedaban), **escudo mágico** tras cada golpe en la pelea y **púas del piso** con aviso (estilo Hollow Knight).
+- **Anillo verde en el mapa** para los niveles donde se lanza el emboque (`"throw": true` en el catálogo).
+- **Mapa sin números** (se elige el camino) y **puntaje = sopaipillas** (1 punto cada una).
 - **Jefe: subida nueva y más difícil** (17 saltos por lado, dos torres con gancho, púas; el Tue Tue ataca con picadas y ráfagas y se puede marear), **tocar al Tue Tue golpea** (empujón, aturdido corto, parpadeo; sin vida) y en la cima **cambia los largos de cuerda al azar** al desparramar.
 - **Jefe final, el Tue Tue** (`levels/jefe.tscn`): pelea pegándole con el emboque lanzado mientras empuja a los
   fosos con picadas y ráfagas → subida con la cámara que sube sola (parkour, el que queda abajo muere) → último

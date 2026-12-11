@@ -7,7 +7,8 @@ class_name Collectible
 ## Grupo de todos los coleccionables del nivel (el ScoreManager los cuenta).
 const GROUP := &"collectibles"
 
-@export var points: int = 100
+## Puntos que suma: 1 (el puntaje es la cantidad de sopaipillas juntadas).
+@export var points: int = 1
 
 # queue_free es diferido: si un jugador y su extremo lo tocan en el mismo tick,
 # sin esto sumaría dos veces.

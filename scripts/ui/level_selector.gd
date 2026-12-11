@@ -55,7 +55,7 @@ func _build() -> void:
 		var total := ScoreBoard.collectible_total(level.id)
 		var got_all := total > 0 and ScoreBoard.best_collected(level.id) >= total
 		node.setup(level.id, LevelCatalog.number_of(level.id), LevelCatalog.is_unlocked(level.id),
-			ScoreBoard.is_completed(level.id), got_all, level.get("special", false))
+			ScoreBoard.is_completed(level.id), got_all, level.get("special", false), level.get("throw", false))
 		node.chosen.connect(_on_chosen)
 		node.focused.connect(_on_focused)
 		_by_id[level.id] = node
@@ -166,12 +166,11 @@ func _link_focus_neighbors() -> void:
 func _on_focused(id: String) -> void:
 	_flash_info()
 	var level := LevelCatalog.get_level(id)
-	var number := LevelCatalog.number_of(id)
 	if not LevelCatalog.is_unlocked(id):
-		_title.text = tr("MAP_LEVEL") % number
+		_title.text = tr("MAP_LOCKED")
 		_details.text = tr(level.get("hint", "MAP_LOCKED"))
 		return
-	_title.text = "%d · %s" % [number, LevelCatalog.display_name(id)]
+	_title.text = LevelCatalog.display_name(id)
 	if not _exists(id):
 		_details.text = tr("MAP_SOON")
 		return

@@ -1,6 +1,7 @@
 @echo off
 rem ============================================================================
 rem  Convierte el video de la intro al formato que lee Godot: video\intro.ogv
+rem  (el del final: convertir_final.bat, que deja video\final.ogv)
 rem  (Ogg Theora + Vorbis, 1280x720 como maximo, 30 fps).
 rem
 rem  Uso: ARRASTRAR el video (mp4, mov, webm, mkv...) sobre este archivo.
@@ -24,7 +25,8 @@ if errorlevel 1 (
 )
 set "QUALITY=%~2"
 if "%QUALITY%"=="" set "QUALITY=7"
-set "OUT=%~dp0..\video\intro.ogv"
+if not defined VIDEO_NAME set "VIDEO_NAME=intro"
+set "OUT=%~dp0..\video\%VIDEO_NAME%.ogv"
 echo Convirtiendo "%~1" a "%OUT%" ...
 ffmpeg -hide_banner -loglevel warning -stats -y -i "%~1" ^
 	-vf "scale=1280:720:force_original_aspect_ratio=decrease,scale=trunc(iw/2)*2:trunc(ih/2)*2,fps=30" ^
@@ -36,6 +38,6 @@ if errorlevel 1 (
 	exit /b 1
 )
 echo.
-echo Listo: video\intro.ogv
-echo Abre el proyecto en Godot (para que genere intro.ogv.uid) y haz commit de los dos archivos.
+echo Listo: video\%VIDEO_NAME%.ogv
+echo Abre el proyecto en Godot (para que genere %VIDEO_NAME%.ogv.uid) y haz commit de los dos archivos.
 pause
