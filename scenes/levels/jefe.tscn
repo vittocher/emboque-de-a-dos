@@ -32,6 +32,7 @@ position = Vector2(810, 400)
 
 [node name="WinManager" parent="."]
 active = false
+victory_scene = "res://scenes/ui/ending.tscn"
 
 [node name="CloseupManager" parent="."]
 enabled = false

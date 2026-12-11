@@ -402,3 +402,8 @@ Las púas del piso ya no empujan: tocarlas recarga y retoma en el último checkp
 que el abismo). Bot: con `--var=nospikes=1` (esquiva todo menos las púas) muere a los 20,5 s atribuido al BossFight;
 el plan normal pasa la pelea sin morir (la muerte posterior en la subida, `SpikesR8` a los 65 s, ocurre igual sin
 este cambio: falla previa del bot).
+
+### Video del final (`ui/ending.tscn`)
+
+Sin `video/final.ogv`: pasa a la victoria al instante (0,09 s) con un aviso. Con un video de prueba: se reproduce,
+una tecla a los 2 s lo salta y a los 2,54 s está la victoria. El jefe usa `victory_scene = ending.tscn`.

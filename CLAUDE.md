@@ -138,6 +138,8 @@ scenes/
 
   ui/intro.tscn          Intro: video de la historia (video/intro.ogv) al arrancar el juego; se salta con cualquier
                          tecla / clic / botón (mensaje abajo). Ver "Intro (video)".
+  ui/ending.tscn         Video del FINAL del juego (video/final.ogv): hereda ui/intro.tscn; lo pone el WinManager del
+                         jefe (`victory_scene`) al ganar y después pasa a la victoria. Sin el video, va directo a ella.
   ui/main_menu.tscn      Menú: portada (assets/ui/portada.png, con el título y los controles ya dibujados) de fondo
                          + botones Jugar / Ajustes (sin Salir: el juego es para web). La portada tiene el ambiente
                          de los niveles (pared, plataformas de madera, sopaipillas; controles sobre una placa de
@@ -269,7 +271,7 @@ audio/             cueca.ogg (música, la pone SettingsManager) y sfx/: efectos 
                    tuetue (grito), boss_hit, gust (ráfaga), swoop (picada).
 i18n/              textos.csv: TODOS los textos del juego, una columna por idioma (ver "Idiomas").
 default_bus_layout.tres  Buses de audio Master / Music / SFX (ver "Volumen y buses de audio"). Obligatorio para web.
-tools/convertir_video.bat|.sh  Convierte el video de la intro a video/intro.ogv (ver "Intro (video)").
+tools/convertir_video.bat|.sh  Convierte el video de la intro a video/intro.ogv (ver "Intro (video)"); convertir_final.bat|.sh, el del final a video/final.ogv.
 tools/generate_sfx.py  Sintetiza los placeholders de audio/sfx (numpy): `python tools/generate_sfx.py [nombres]`
                    (sin nombres, todos; con nombres, solo esos, p. ej. `plate gate wind`).
 tools/generate_tuetue_art.py  Dibuja el arte provisorio del Tue Tue (Pillow + numpy): la cabeza (papel recortado) en
@@ -377,6 +379,10 @@ sopaipillas que se cuentan con tic, "¡Nuevo récord!" dorado que late con `ui_u
 botones funcionan desde el primer cuadro.
 
 ### Intro (video) (`ui/intro.tscn` + `ui/intro.gd`)
+
+**Video del final** (`ui/ending.tscn`, hereda la intro): al embocar en el jefe se ve `video/final.ogv` (mismo formato y
+mismo `convertir_video`), se salta igual y pasa a la pantalla de victoria. En web no pide la tecla de antes
+(`wait_gesture_on_web = false`: el audio ya está desbloqueado) y no marca el fundido del menú (`fade_next_in = false`).
 
 Escena de arranque. Reproduce `video/intro.ogv` (export `video_path`) y luego pasa al menú; si el archivo no existe va directo al menú (nunca se traba; si hay un mp4 en `video/`, avisa cómo convertirlo). **Formato: Ogg Theora `.ogv`** (Godot 4 no lee mp4/webm): **`tools/convertir_video.bat`** (arrastrar el video encima; `.sh` en Mac/Linux) lo deja en 1280×720 máx., 30 fps, Theora q7 + Vorbis estéreo (detalles en `video/README.md`). Al agregar el video, commitear también el `intro.ogv.uid` que genera Godot; el mp4 original lo ignora `video/.gitignore`.
 

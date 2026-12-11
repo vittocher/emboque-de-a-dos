@@ -47,3 +47,9 @@ ffmpeg -i mi_video.mp4 -vf "scale=1280:720:force_original_aspect_ratio=decrease,
 
 En la escena `scenes/ui/intro.tscn` (nodo raíz `Intro`, Inspector): ruta del video,
 bus de audio (Master), tiempos de fundido y cuándo aparece el mensaje para saltar.
+
+## Video del final
+
+Igual que la intro, pero con **`tools/convertir_final.bat`** (o `.sh`): deja `video/final.ogv`. Se ve al ganarle
+al Tue Tue (escena `scenes/ui/ending.tscn`) y después aparece la pantalla de victoria. Sin ese archivo se pasa
+directo a la victoria. Commit de `video/final.ogv` y `video/final.ogv.uid`.

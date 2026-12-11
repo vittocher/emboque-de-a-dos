@@ -29,6 +29,11 @@ static var fade_menu_in := false
 @export var fade_out_time := 0.5
 ## Fade-in de la música del menú tras la intro.
 @export var music_fade_in_time := 1.5
+## En web, esperar una tecla antes del video (desbloquea el audio). Solo hace
+## falta al abrir el juego: el video final (ui/ending.tscn) lo apaga.
+@export var wait_gesture_on_web := true
+## El menú principal aparece desde negro al salir (la intro; el final no).
+@export var fade_next_in := true
 
 enum State { WAITING_GESTURE, PLAYING, LEAVING }
 
@@ -57,7 +62,7 @@ func _ready() -> void:
 	_video.stream = stream
 	_video.bus = video_bus
 
-	if OS.has_feature("web"):
+	if OS.has_feature("web") and wait_gesture_on_web:
 		_state = State.WAITING_GESTURE
 		_start_prompt.visible = true
 		_fade.color.a = 0.0
@@ -160,7 +165,7 @@ func _leave(immediate := false) -> void:
 	if _state == State.LEAVING:
 		return
 	_state = State.LEAVING
-	fade_menu_in = true
+	fade_menu_in = fade_next_in
 	if immediate:
 		_go_next.call_deferred()
 		return
