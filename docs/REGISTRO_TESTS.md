@@ -460,3 +460,19 @@ ambientes). PNG del juego optimizados sin pérdida (oxipng nivel 5, píxeles com
 sin diferencia visible (media 1,1/255). Reimportación sin errores; 94 escenas y recursos cargan; bot: tronco_1,
 peligro_1, caja_1, lanzar_1, viento_2 y level_2 ganados.
 
+
+## Música por rama (macOS, headless)
+
+Cortes del compilado (14:12) ubicados por análisis: silencios cortos (1:30,8; la pausa de 2:44 es entre "pies" de la
+misma cueca), saltos de tempo medidos cada 1 s (83→79 en 3:12, 78→82 en 4:57, 84→77 en 6:07, 77→79 en 8:13, 80→84 en
+11:12) y novedad de timbre. En 12:40 el tempo es el mismo antes y después: no se cortó. Las 7 pistas se importan y
+cargan (91 a 185 s). Test de escenas (`SettingsManager.current_track()`): menú → cueca; tronco_2 → cueca_01, con dos
+reproductores durante el fundido y uno después, a volumen pleno; recargar el nivel no cambia ni reinicia la pista;
+la victoria sigue con la del nivel; level_2 → cueca_02, level_4 → cueca_04; mapa → cueca; al volver a tronco la pista
+retoma donde quedó; el tono de la cámara lenta se aplica; un nivel de prueba fuera del catálogo sigue con lo que sonaba.
+PASS 23/23. Intro: la música no suena durante el video y al pasar al menú entra con fundido (−22 dB → 0 dB). Arranque
+normal sin errores de script. Bot: tronco_1 y tronco_3 ganados. Escuchado por el equipo (muestrario con un trozo de
+cada pista, el jefe y el loop de cueca_04): aprobado.
+
+Música del jefe ("Vino Tinto", `audio/musica/jefe.mp3`): mapa → cueca; final → cueca_01; jefe → jefe.mp3 en loop
+(182,4 s); recargar el jefe no la reinicia; la victoria sigue con ella; vuelta al mapa → cueca. Sin errores de script.
