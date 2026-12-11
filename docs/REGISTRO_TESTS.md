@@ -533,3 +533,16 @@ sombra, caca de ratón también en las colgantes (boca abajo bajo la repisa); mo
 Ajuste: clavos más claros (V ×1,4 + 0,07) y reacomodados en el cuadro con 2 px de margen abajo (el cabezal ya no queda
 cortado por el borde); granos de la caca de ratón pasados a café (H 25°, S 0,55 que baja en los brillos), las rayas verdes
 intactas. Capturas de caja_1 y placa_2: los clavos se leen grises con su cabezal y la caca, café (también la colgante).
+
+## Peligros sin estirar (columnas apiladas + muros sobre la caca colgante)
+
+Inventario de las 189 zonas de peligro de los 30 niveles: el dibujo se estiraba hasta 6,6× a lo alto (caca colgante de
+200–300 px, columnas de fuego de peligro_2 y movil_2, postes de caca). Ahora `HazardArt` apila cuadros en las zonas altas
+(fuego y caca; las púas no) y lo más estirado que queda es 1,5× (púas angostas). La caca colgante alta se cambió por un
+muro (o el tope alargado) + la franja de caca que de verdad se cruza, 70–190 px sobre el despegue: placa_2 (CacaTop),
+placa_4, movil_2 (CacaTop), final, peligro_3 (CacaPillar) y caja_1. La caca de ratón apilada usa `caca_raton_pila` en las
+filas de adentro (sin rayitas). Capturas revisadas de los 12 niveles afectados; los 30 niveles cargan sin errores.
+Bot en los 6 niveles cambiados con salto 465/470/475: todos ganan con 470 y 475 (las mismas sopaipillas que antes). Fallan
+placa_2 con 465 (TIMEOUT), placa_4 con 475 (Campana@CacaL), movil_2 con 465 (FireA), final con 465 (Fire) y peligro_3 con
+465 (Campana@CacaPillar): **igual con las escenas originales** (mismo resultado y momento), fallas previas del plan del bot.
+Controles (`run_controls.sh`) de caja_1, movil_2, peligro_3 y placa_2: siguen sin ganarse (OK).

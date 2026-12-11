@@ -39,6 +39,10 @@ class_name AmbientTheme
 ## Vacío = el de siempre (púas, caca, fuego de assets/hazards).
 @export var spikes_frames: SpriteFrames
 @export var caca_frames: SpriteFrames
+## Cuadros para las filas de adentro de una columna de caca (HazardArt apila los
+## cuadros en las zonas altas): sin las rayitas de olor, que quedan solo en la punta.
+## Vacío = los mismos de [member caca_frames].
+@export var caca_stack_frames: SpriteFrames
 @export var fire_frames: SpriteFrames
 
 const DIR := "res://scenes/ambientes/"

@@ -17,6 +17,18 @@ class_name HazardArt
 @export var animation: StringName = &"default"
 ## CollisionShape2D (con RectangleShape2D) cuyo rectángulo se llena.
 @export var shape_path: NodePath
+## Zona más alta que ancha: apilar cuadros hacia arriba (columnas de fuego, caca
+## colgante) en vez de estirar uno solo. Las púas no se apilan (ver [member max_stretch]).
+@export var stack_vertically := true
+## Cuánto se deja estirar a lo alto un cuadro que no se apila: si la zona es más
+## angosta, el dibujo se ensancha un poco más allá de ella (las púas angostas).
+@export var max_stretch := 1.5
+## Al apilar, cuánto pisa cada cuadro al de abajo (fracción de su alto): la columna
+## se ve como un solo montón y no como cuadros sueltos.
+@export_range(0.0, 0.8) var stack_overlap := 0.6
+## Cuadros para las filas de adentro de una columna (todas menos la de la punta, la
+## más lejos de la base). Vacío = los mismos de [member frames].
+@export var stack_frames: SpriteFrames
 
 @export_group("Brillo")
 ## Luz difusa alrededor de toda la zona (se suma al fondo). Alfa 0 = sin brillo;
@@ -57,6 +69,7 @@ class_name HazardArt
 var _built_scale := Vector2.ZERO
 ## Cuadros en uso: los del ambiente o [member frames].
 var _frames: SpriteFrames
+var _stack_frames: SpriteFrames
 
 func _ready() -> void:
 	_build()
@@ -79,8 +92,14 @@ func _build() -> void:
 	var zone_scale := _zone_scale()
 	_built_scale = zone_scale
 	_frames = _ambient_frames()
+	_stack_frames = null
 	if _frames == null:
 		_frames = frames
+		_stack_frames = stack_frames
+	elif kind == 2:
+		_stack_frames = AmbientTheme.for_node(get_parent()).caca_stack_frames
+	if _stack_frames == null:
+		_stack_frames = _frames
 	var shape_node := get_node_or_null(shape_path) as CollisionShape2D
 	var rect := shape_node.shape as RectangleShape2D if shape_node != null else null
 	if rect == null or _frames == null or not _frames.has_animation(animation) \
@@ -93,9 +112,19 @@ func _build() -> void:
 	tiles.scale = Vector2.ONE / zone_scale
 	add_child(tiles)
 	var size := rect.size * zone_scale.abs()
+	# Cuadros casi cuadrados: se repiten a lo ancho (y a lo alto si la zona es una
+	# columna) y se estiran apenas para llenar justo la zona.
 	var count := maxi(1, roundi(size.x / size.y))
-	# Cuadros casi cuadrados: se estiran apenas a lo ancho para llenar justo la zona.
 	var tile := Vector2(size.x / count, size.y)
+	var rows := 1
+	var step := size.y
+	if stack_vertically:
+		# Filas de alto parecido al ancho, cada una pisando stack_overlap a la de abajo.
+		rows = maxi(1, roundi(size.y * (1.0 + stack_overlap) / tile.x - stack_overlap))
+		step = size.y / (rows + stack_overlap) if rows > 1 else size.y
+		tile.y = size.y - step * (rows - 1)
+	# Lo que se dibuja: igual al cuadro, salvo que quede muy estirado a lo alto.
+	var drawn := Vector2(maxf(tile.x, tile.y / max_stretch), tile.y)
 	var frame_count := _frames.get_frame_count(animation)
 	var tex_size := _frames.get_frame_texture(animation, 0).get_size()
 	if glow_color.a > 0.0:
@@ -113,15 +142,18 @@ func _build() -> void:
 			"flicker": glow_flicker * 0.5,
 			"flicker_speed": glow_speed,
 		})
-	for i in count:
-		var pos := Vector2(-size.x * 0.5 + tile.x * (i + 0.5), 0.0)
-		# Cada cuadro parte en otro frame para que no parpadeen todos juntos.
-		if halo_mat != null:
-			var halo := _make_tile(tiles, tile / tex_size, pos + halo_offset, i % frame_count)
-			halo.material = halo_mat
-			halo.z_index = VisualFx.Z_HALO
-			halo.z_as_relative = false
-		_make_tile(tiles, tile / tex_size, pos, i % frame_count)
+	for j in rows:
+		for i in count:
+			var pos := Vector2(-size.x * 0.5 + tile.x * (i + 0.5), size.y * 0.5 - tile.y * 0.5 - step * j)
+			# Cada cuadro parte en otro frame para que no parpadeen todos juntos.
+			var start := (i + j) % frame_count
+			var fr := _frames if j == rows - 1 else _stack_frames
+			if halo_mat != null:
+				var halo := _make_tile(tiles, fr, drawn / tex_size, pos + halo_offset, start)
+				halo.material = halo_mat
+				halo.z_index = VisualFx.Z_HALO
+				halo.z_as_relative = false
+			_make_tile(tiles, fr, drawn / tex_size, pos, start)
 
 ## Arte de este peligro en el ambiente del nivel (null = no trae).
 func _ambient_frames() -> SpriteFrames:
@@ -151,9 +183,9 @@ func _add_glow(parent: Node2D, size: Vector2, color: Color, radius: float, z: in
 		"core_power": glow_core_power,
 	}, node_name)
 
-func _make_tile(parent: Node2D, tile_scale: Vector2, pos: Vector2, start_frame: int) -> AnimatedSprite2D:
+func _make_tile(parent: Node2D, fr: SpriteFrames, tile_scale: Vector2, pos: Vector2, start_frame: int) -> AnimatedSprite2D:
 	var sprite := AnimatedSprite2D.new()
-	sprite.sprite_frames = _frames
+	sprite.sprite_frames = fr
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	sprite.scale = tile_scale
 	sprite.position = pos

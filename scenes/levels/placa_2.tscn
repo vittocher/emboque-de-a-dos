@@ -162,10 +162,14 @@ size = Vector2(232, 24)
 position = Vector2(434, 239.5)
 scale = Vector2(0.6, 1.5)
 
+[node name="CacaTopWall" parent="." instance=ExtResource("n_block")]
+position = Vector2(434, -64)
+size = Vector2(76, 272)
+
 [node name="CacaTop" parent="." instance=ExtResource("n_caca")]
-position = Vector2(434, 90.5)
+position = Vector2(434, 131.5)
 rotation = 3.1415927
-scale = Vector2(0.76, 6.7)
+scale = Vector2(0.76, 3.96667)
 
 [node name="F1" parent="." instance=ExtResource("n_block")]
 position = Vector2(1550, 192)

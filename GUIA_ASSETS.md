@@ -40,7 +40,11 @@ correr `godot --headless --import --path .`.
 | Caca (mata al emboque) | `assets/hazards/emboques/caca_1..3.png` | `scenes/emboque_death_zone.tscn` |
 | Fuego (mata a los dos) | `assets/hazards/ambos/fuego_1..3.png` | `scenes/both_death_zone.tscn` |
 
-Los cuadros se repiten a lo ancho de la zona sin deformarse (`HazardArt`).
+Los cuadros se repiten a lo ancho de la zona sin deformarse (`HazardArt`). En una zona más alta que ancha (columna de
+fuego, caca colgante) se apilan hacia arriba, cada uno pisando al de abajo; las púas no se apilan. Las filas de adentro
+de una columna de caca de ratón usan `emboques/caca_raton_pila_1..3.png` (granos amontonados, sin rayitas de olor): las
+rayitas quedan solo en la punta. Un arte nuevo con algo que no debe repetirse en cada fila puede traer su versión "pila"
+del mismo modo (`caca_stack_frames` del ambiente o `stack_frames` del nodo `Art`).
 
 **Por ambiente:** un ambiente puede usar otros peligros. Hoy la **Bodega** (cajas, placas, level_4) usa
 `jugadores/clavos_1..3.png`, `emboques/caca_raton_1..3.png` y `ambos/velas_1..3.png` (cada uno con su

@@ -45,12 +45,12 @@ position = Vector2(150, 797.5)
 scale = Vector2(0.6, 1.5)
 
 [node name="CapStart" parent="." instance=ExtResource("n_block")]
-position = Vector2(150, 590)
-size = Vector2(80, 20)
+position = Vector2(150, 605)
+size = Vector2(80, 50)
 
 [node name="CacaStart" parent="." instance=ExtResource("n_caca")]
-position = Vector2(150, 675)
-scale = Vector2(0.7, 5)
+position = Vector2(150, 690)
+scale = Vector2(0.7, 4)
 rotation = 3.1415927
 
 [node name="BoxBig" parent="." instance=ExtResource("n_box")]

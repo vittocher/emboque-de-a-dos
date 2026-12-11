@@ -124,12 +124,12 @@ position = Vector2(181, 417.5)
 scale = Vector2(0.58, 1.5)
 
 [node name="RoomCap" parent="." instance=ExtResource("n_block")]
-position = Vector2(182, 142)
-size = Vector2(76, 24)
+position = Vector2(182, 190)
+size = Vector2(76, 120)
 
 [node name="CacaRoom" parent="." instance=ExtResource("n_caca")]
-position = Vector2(181, 262)
-scale = Vector2(0.66, 7.2)
+position = Vector2(181, 310)
+scale = Vector2(0.66, 4)
 rotation = 3.1415927
 
 [node name="ShaftWall" parent="." instance=ExtResource("n_block")]

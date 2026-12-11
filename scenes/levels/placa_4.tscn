@@ -105,9 +105,13 @@ size = Vector2(60, 574)
 position = Vector2(482, 262)
 size = Vector2(576, 24)
 
+[node name="CacaLWall" parent="." instance=ExtResource("2_block")]
+position = Vector2(612, -70)
+size = Vector2(72, 260)
+
 [node name="CacaL" parent="." instance=ExtResource("n_caca")]
-position = Vector2(612, 85)
-scale = Vector2(0.72, 6.33333)
+position = Vector2(612, 120)
+scale = Vector2(0.72, 4)
 rotation = 3.1415927
 
 [node name="SpikesL" parent="." instance=ExtResource("n_puas")]

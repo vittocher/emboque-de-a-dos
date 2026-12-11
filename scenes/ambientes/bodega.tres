@@ -15,6 +15,7 @@
 [ext_resource type="SpriteFrames" path="res://assets/hazards/jugadores/clavos_frames.tres" id="h_spikes"]
 [ext_resource type="SpriteFrames" path="res://assets/hazards/emboques/caca_raton_frames.tres" id="h_caca"]
 [ext_resource type="SpriteFrames" path="res://assets/hazards/ambos/velas_frames.tres" id="h_fire"]
+[ext_resource type="SpriteFrames" path="res://assets/hazards/emboques/caca_raton_pila_frames.tres" id="h_caca_pila"]
 
 [resource]
 script = ExtResource("1_script")
@@ -30,4 +31,5 @@ thin_wall_texture = ExtResource("11_tex")
 fill_texture = ExtResource("12_tex")
 spikes_frames = ExtResource("h_spikes")
 caca_frames = ExtResource("h_caca")
+caca_stack_frames = ExtResource("h_caca_pila")
 fire_frames = ExtResource("h_fire")

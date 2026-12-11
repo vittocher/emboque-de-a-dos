@@ -116,8 +116,12 @@ scenes/
   player_death_zone.tscn  Area2D que mata al JUGADOR. Arte: púas (assets/hazards/jugadores, 9 FPS).
   emboque_death_zone.tscn Area2D que mata al EMBOQUE. Arte: caca (assets/hazards/emboques, 9 FPS).
   both_death_zone.tscn    Zona que mata a ambos; compone los dos scripts. Arte: fuego (assets/hazards/ambos, 9 FPS).
-                          En las tres el arte lo pone un hijo `Art` con hazard_art.gd: repite la animación a lo
-                          ancho en cuadros tan altos como la zona, sin deformarse con la escala de la instancia.
+                          En las tres el arte lo pone un hijo `Art` con hazard_art.gd: repite la animación en
+                          cuadros casi cuadrados, sin deformarse con la escala de la instancia: a lo ancho y, si la
+                          zona es una columna (fuego, caca), también hacia arriba, cada fila pisando a la de abajo
+                          (`stack_overlap`); las de adentro pueden usar otros cuadros (`stack_frames`, p. ej. la caca
+                          de ratón sin rayitas de olor). Las púas no se apilan: si la zona es angosta, el dibujo se
+                          ensancha un poco más allá de ella (`max_stretch`).
                           Los Polygon2D de color (rojo / morado / naranja) quedaron ocultos.
   push_box.tscn        Caja empujable (RigidBody2D 64×64 o el `size` que se le ponga, capa 6, rotación bloqueada). Reutilizable en cualquier nivel.
                        Arte: Sprite con assets/props/caja/caja.png (320×320 a escala 0.2) + material resaltar.gdshader
@@ -876,6 +880,10 @@ Leer antes de diseñar o cambiar un nivel.
       y el extremo tiene que ir abajo, arrastrando por las púas: cuerda ≥ 150. Caca hasta 70 px sobre el piso (retraída, el
       extremo sube con el jugador y la toca); púas ALTAS (45 px, escala y 1,5) de ~60 px de ancho y despegue a ≥ 65 px. Con púas
       bajas (24), un saltito corto las pasaba con la cuerda retraída.
+      **La caca solo cubre la franja que importa:** de 70 a ~190 px sobre el piso del despegue (más arriba no llega ni la
+      cabeza del jugador, 179, ni el extremo); de ahí para arriba, un muro o el tope alargado (placa_2, placa_4, movil_2,
+      final, peligro_3, caja_1). Una caca de 200–300 px de alto se veía estirada como un taladro. El muro nunca debe bajar
+      de ~190 px sobre el despegue: el jugador se daría con la cabeza al saltar a través.
     - **Puente de caca** (peligro_3, placa_1, placa_2): tabla flotante tapada de caca, más larga que un salto; antes, una ranura
       de 36 px por donde baja el extremo, que cruza por DEBAJO (cuerda ~125; la cuerda atraviesa la madera).
     - **Puente largo con dos ranuras** (placa_4): el extremo baja por una y sale por la otra (acortando parado sobre ella).
@@ -1306,6 +1314,7 @@ Hecho (el detalle de lo verificado con tests headless está en `docs/REGISTRO_TE
 - **Proyecto más liviano:** sin archivos redundantes (poses duplicadas, capturas viejas de `showcase/`, capas de
   ambientes y fotos sin usar), fotos de origen en JPG (170 → 25 MB), PNG optimizados sin pérdida y portadas y fondo
   por defecto importados con pérdida. El generador de ambientes quedó en `tools/ambientes/`.
+- **Peligros sin estirar:** las zonas altas apilan el dibujo en vez de estirarlo, y la caca colgante alta pasó a ser un muro con la caca en la punta (ver "Púas con caca colgando").
 - **Muros de la Bodega como perfiles de aluminio** (ranuras, tornillos y juntas; antes, una foto estirada que se leía como rayas).
 - **Título de la portada pintado a pincel** (fuente Knewave, con veta y contorno café; `tools/portada/titulo.py`).
 - **Interfaz con la temática:** fuentes Titan One (títulos, botones, HUD) y Barlow Semi Condensed (texto), paneles de
