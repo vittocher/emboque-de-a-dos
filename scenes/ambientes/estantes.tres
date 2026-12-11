@@ -2,7 +2,13 @@
 
 [ext_resource type="Script" path="res://scripts/ambient_theme.gd" id="1_script"]
 [ext_resource type="Texture2D" path="res://assets/entorno/estantes/fondo.png" id="2_tex"]
+[ext_resource type="SpriteFrames" path="res://assets/hazards/jugadores/clavos_frames.tres" id="h_spikes"]
+[ext_resource type="SpriteFrames" path="res://assets/hazards/emboques/caca_raton_frames.tres" id="h_caca"]
+[ext_resource type="SpriteFrames" path="res://assets/hazards/ambos/velas_frames.tres" id="h_fire"]
 
 [resource]
 script = ExtResource("1_script")
 background = ExtResource("2_tex")
+spikes_frames = ExtResource("h_spikes")
+caca_frames = ExtResource("h_caca")
+fire_frames = ExtResource("h_fire")

@@ -52,7 +52,9 @@ morado) y el cartón se distingue de las cajas empujables (madera color miel con
   `piso_neutral_1` (a veces `_2`) + `piso_right` para las largas; `pared` en los muros; `pared_delgada` en muros de
   30 px o menos; `relleno` en el cuerpo de los bloques gruesos. La variante depende del lugar: es siempre la misma.
 - El fondo lo cambia `scripts/background.gd` al empezar el nivel (en el editor se sigue viendo `paredazul`).
-- Los peligros (fuego, púas, caca) y el viento todavía no cambian con el ambiente.
+- Peligros: el tema puede traer su propio arte (`spikes_frames`, `caca_frames`, `fire_frames`, SpriteFrames de
+  `assets/hazards/`). Bodega y Estantes usan clavos, caca de ratón y velas; Patio y Calle, los de siempre. El viento
+  todavía no cambia con el ambiente.
 
 Importación: todo con mipmaps (el shader del fondo los usa); fondos con compresión con pérdida (calidad 0,9).
 Importados pesan ~4,8 MB en total.

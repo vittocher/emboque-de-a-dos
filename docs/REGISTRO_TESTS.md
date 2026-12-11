@@ -522,3 +522,14 @@ nacían dentro de un bloque (caja_1, caja_2, caja_3, placa_3, viento_2) y ningun
 placa_3 vuelve a ganarse; `jefe` muere/agota el tiempo también con el código anterior (falla previa, sin relación).
 caja_1: el plan de J2 quedaba al límite en la isla con brasa (V2) y se corrió el aterrizaje a 1365 (gana con salto
 465, 470 y 475; antes perdía con 475).
+
+## Peligros por ambiente (Bodega: clavos, caca de ratón, velas)
+
+Arte nuevo del equipo (Blender, 360 y 1080 px) llevado a 320×320 como los anteriores y optimizado con oxipng: 9 PNG de
+5,2 MB a 0,6 MB. Cargando los 30 niveles del catálogo (headless) y mirando qué `SpriteFrames` dibuja cada zona: los 8 de
+la Bodega (caja_1..3, placa_1..4, level_4) usan clavos / caca de ratón / velas; los demás, púas / caca / fuego. Sin
+errores de script. Capturas de caja_1, placa_2, level_4 y movil_1: velas en hilera sobre las zanjas, clavos con su
+sombra, caca de ratón también en las colgantes (boca abajo bajo la repisa); movil_1 (Calle) sin cambios.
+Ajuste: clavos más claros (V ×1,4 + 0,07) y reacomodados en el cuadro con 2 px de margen abajo (el cabezal ya no queda
+cortado por el borde); granos de la caca de ratón pasados a café (H 25°, S 0,55 que baja en los brillos), las rayas verdes
+intactas. Capturas de caja_1 y placa_2: los clavos se leen grises con su cabezal y la caca, café (también la colgante).

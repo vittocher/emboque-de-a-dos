@@ -24,6 +24,7 @@ polygon = PackedVector2Array(-50, -15, 50, -15, 50, 15, -50, 15)
 [node name="Art" type="Node2D" parent="."]
 script = ExtResource("2_art")
 frames = ExtResource("3_caca")
+kind = 2
 shape_path = NodePath("../CollisionShape2D")
 glow_color = Color(0.35, 1, 0.18, 0.14)
 glow_radius = 15.0

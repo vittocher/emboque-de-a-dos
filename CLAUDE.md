@@ -212,7 +212,8 @@ scripts/
                    tamaño del mundo del nivel (del CloseupManager): usarlo en vez de asumir 1280×720.
   player_death_zone.gd   Al entrar un jugador (mask=2) → reinicia el nivel. Señal triggered; export reload_on_death.
   emboque_death_zone.gd  Al entrar un extremo (mask=12 = campana 4 + palito 8) → reinicia. (Scripts separados a propósito.)
-  hazard_art.gd    @tool, class HazardArt: arte animado de una zona de peligro (ver both_death_zone.tscn) +
+  hazard_art.gd    @tool, class HazardArt: arte animado de una zona de peligro (ver both_death_zone.tscn; el del
+                   ambiente si trae uno para su `kind`) +
                    su brillo (fuego rojo, caca verde) o su sombra con forma (púas).
   visual_fx.gd     class VisualFx: capas de z de sombras/brillos y helpers (soft_box, silhouette_material).
   drop_shadow.gd   @tool, class DropShadow: hijo de un Sprite2D/AnimatedSprite2D/Line2D → su sombra difusa.
@@ -470,8 +471,14 @@ del `"ambient"` de su entrada en `LevelCatalog`; una escena fuera del catálogo 
 raíz. Sin ambiente (main, level_3, pruebas, portada) queda el arte de siempre. El fondo lo cambia `background.gd` solo
 en juego (cambiarlo en el editor lo guardaría en cada nivel); `TerrainArt` lo aplica también en el editor (sus piezas
 no se guardan). Los fondos son 1920×1080 y vienen "pre-compensados" para `fondo.gdshader` (con poco
-desenfoque, `blur` 0,9: el equipo pidió que se note que son fotos). **Peligros y viento aún
-no cambian con el ambiente.**
+desenfoque, `blur` 0,9: el equipo pidió que se note que son fotos).
+
+**Peligros por ambiente:** el tema puede traer su arte de peligros (`spikes_frames`, `caca_frames`, `fire_frames`);
+`HazardArt` lo busca según su `kind` (Púas / Caca / Fuego, puesto en cada escena de zona) con
+`AmbientTheme.for_node` (sube por los padres hasta la raíz del nivel). Lo que el tema deja vacío usa el de siempre.
+Hoy: **Bodega** (cajas, placas, level_4) y **Estantes** (sin peligros por ahora) usan clavos, caca de ratón y velas
+(`assets/hazards/*/clavos_*`, `caca_raton_*`, `velas_*`: cosas de interior); Patio y Calle, las púas, la caca y el
+fuego de siempre. **El viento aún no cambia con el ambiente.**
 
 ### Sombras y brillos (`VisualFx`, `DropShadow`, `ContactShadow`, shaders/)
 
@@ -1282,7 +1289,8 @@ Hecho (el detalle de lo verificado con tests headless está en `docs/REGISTRO_TE
   cajas, sopaipillas, ganchos y placas; sombra permanente bajo los jugadores (en el aire marca dónde caen); fuego con brillo rojo que
   parpadea, caca con brillo verde que respira, púas con sombra oscura. Ver "Sombras y brillos".
 - **Ambientes por rama** (Estantes, Patio con atardecer y noche, Calle, Bodega): fondo y terreno propios hechos de
-  fotos CC0, aplicados solos a los 30 niveles del mapa (ver "Ambientes"). Falta el arte de peligros por ambiente.
+  fotos CC0, aplicados solos a los 30 niveles del mapa (ver "Ambientes"). Peligros propios en la Bodega (clavos,
+  caca de ratón, velas); falta el de la Calle y el Patio, si se quiere.
 - **Personajes que destacan del fondo:** fondo más plano y desenfocado con viñeta, personajes un poco más
   saturados y con una sombra suave alrededor.
 - **Cajas resaltadas:** madera color miel + contorno dorado que late (`resaltar.gdshader`), para que se lean

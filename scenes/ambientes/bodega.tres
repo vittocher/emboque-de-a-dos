@@ -12,6 +12,9 @@
 [ext_resource type="Texture2D" path="res://assets/entorno/bodega/pared.png" id="10_tex"]
 [ext_resource type="Texture2D" path="res://assets/entorno/bodega/pared_delgada.png" id="11_tex"]
 [ext_resource type="Texture2D" path="res://assets/entorno/bodega/relleno.png" id="12_tex"]
+[ext_resource type="SpriteFrames" path="res://assets/hazards/jugadores/clavos_frames.tres" id="h_spikes"]
+[ext_resource type="SpriteFrames" path="res://assets/hazards/emboques/caca_raton_frames.tres" id="h_caca"]
+[ext_resource type="SpriteFrames" path="res://assets/hazards/ambos/velas_frames.tres" id="h_fire"]
 
 [resource]
 script = ExtResource("1_script")
@@ -25,3 +28,6 @@ floor_right = ExtResource("9_tex")
 wall_texture = ExtResource("10_tex")
 thin_wall_texture = ExtResource("11_tex")
 fill_texture = ExtResource("12_tex")
+spikes_frames = ExtResource("h_spikes")
+caca_frames = ExtResource("h_caca")
+fire_frames = ExtResource("h_fire")

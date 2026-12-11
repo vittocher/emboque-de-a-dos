@@ -10,6 +10,9 @@ class_name HazardArt
 
 ## Animación de cada cuadro (en loop).
 @export var frames: SpriteFrames
+## Qué peligro es: si el ambiente del nivel (AmbientTheme) trae arte propio para
+## él, se usa ese en vez de [member frames] (p. ej. clavos en la Bodega).
+@export_enum("Ninguno", "Púas", "Caca", "Fuego") var kind := 0
 ## Nombre de la animación dentro de [member frames].
 @export var animation: StringName = &"default"
 ## CollisionShape2D (con RectangleShape2D) cuyo rectángulo se llena.
@@ -52,6 +55,8 @@ class_name HazardArt
 @export var halo_additive := true
 
 var _built_scale := Vector2.ZERO
+## Cuadros en uso: los del ambiente o [member frames].
+var _frames: SpriteFrames
 
 func _ready() -> void:
 	_build()
@@ -73,9 +78,12 @@ func _build() -> void:
 		old.queue_free()
 	var zone_scale := _zone_scale()
 	_built_scale = zone_scale
+	_frames = _ambient_frames()
+	if _frames == null:
+		_frames = frames
 	var shape_node := get_node_or_null(shape_path) as CollisionShape2D
 	var rect := shape_node.shape as RectangleShape2D if shape_node != null else null
-	if rect == null or frames == null or not frames.has_animation(animation) \
+	if rect == null or _frames == null or not _frames.has_animation(animation) \
 			or zone_scale.x == 0.0 or zone_scale.y == 0.0:
 		return
 	# Contenedor que deshace la escala de la zona: adentro se trabaja en px reales.
@@ -88,8 +96,8 @@ func _build() -> void:
 	var count := maxi(1, roundi(size.x / size.y))
 	# Cuadros casi cuadrados: se estiran apenas a lo ancho para llenar justo la zona.
 	var tile := Vector2(size.x / count, size.y)
-	var frame_count := frames.get_frame_count(animation)
-	var tex_size := frames.get_frame_texture(animation, 0).get_size()
+	var frame_count := _frames.get_frame_count(animation)
+	var tex_size := _frames.get_frame_texture(animation, 0).get_size()
 	if glow_color.a > 0.0:
 		_add_glow(tiles, size, glow_color, glow_radius, VisualFx.Z_GLOW, "Glow")
 		if glow_front > 0.0:
@@ -115,6 +123,19 @@ func _build() -> void:
 			halo.z_as_relative = false
 		_make_tile(tiles, tile / tex_size, pos, i % frame_count)
 
+## Arte de este peligro en el ambiente del nivel (null = no trae).
+func _ambient_frames() -> SpriteFrames:
+	if kind == 0:
+		return null
+	var amb := AmbientTheme.for_node(get_parent())
+	if amb == null:
+		return null
+	match kind:
+		1: return amb.spikes_frames
+		2: return amb.caca_frames
+		3: return amb.fire_frames
+	return null
+
 ## Luz difusa (aditiva) alrededor del rectángulo de la zona.
 func _add_glow(parent: Node2D, size: Vector2, color: Color, radius: float, z: int, node_name: String) -> void:
 	VisualFx.soft_box(parent, size, Vector2.ZERO, radius * 1.1 + glow_offset.length(), z, {
@@ -132,7 +153,7 @@ func _add_glow(parent: Node2D, size: Vector2, color: Color, radius: float, z: in
 
 func _make_tile(parent: Node2D, tile_scale: Vector2, pos: Vector2, start_frame: int) -> AnimatedSprite2D:
 	var sprite := AnimatedSprite2D.new()
-	sprite.sprite_frames = frames
+	sprite.sprite_frames = _frames
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	sprite.scale = tile_scale
 	sprite.position = pos

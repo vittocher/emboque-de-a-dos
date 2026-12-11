@@ -34,6 +34,13 @@ class_name AmbientTheme
 ## Probabilidad de que una pieza use una variante.
 @export_range(0.0, 1.0) var variant_chance := 0.25
 
+@export_group("Peligros")
+## Arte de los peligros en este ambiente (lo lee HazardArt según su [code]kind[/code]).
+## Vacío = el de siempre (púas, caca, fuego de assets/hazards).
+@export var spikes_frames: SpriteFrames
+@export var caca_frames: SpriteFrames
+@export var fire_frames: SpriteFrames
+
 const DIR := "res://scenes/ambientes/"
 
 ## Ambiente de cada rama del mapa (prefijo del id del nivel). Un nivel puede traer
@@ -68,6 +75,17 @@ static func _name_for_entry(entry: Dictionary) -> String:
 	if entry.has("ambient"):
 		return entry.ambient
 	return BRANCH_AMBIENT.get(String(entry.get("id", "")).get_slice("_", 0), "")
+
+## Ambiente del nivel que contiene a [param node] (null = el arte de siempre): sube
+## por los padres hasta dar con la raíz de un nivel que tenga ambiente. Para nodos
+## que no son hijos directos de la raíz (las zonas de peligro, que son escenas).
+static func for_node(node: Node) -> AmbientTheme:
+	while node != null:
+		var ambient := name_for(node)
+		if not ambient.is_empty():
+			return _load(ambient)
+		node = node.get_parent()
+	return null
 
 ## Ambiente del nivel cuya raíz es [param level] (null = el arte de siempre).
 static func for_level(level: Node) -> AmbientTheme:

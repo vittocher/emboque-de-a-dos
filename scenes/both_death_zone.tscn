@@ -36,6 +36,7 @@ shape = SubResource("Rect_zone")
 [node name="Art" type="Node2D" parent="."]
 script = ExtResource("3_art")
 frames = ExtResource("4_fuego")
+kind = 3
 shape_path = NodePath("../PlayerKill/CollisionShape2D")
 glow_color = Color(1, 0.22, 0.04, 0.22)
 glow_radius = 20.0

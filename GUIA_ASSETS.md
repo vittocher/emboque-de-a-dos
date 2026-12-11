@@ -42,6 +42,13 @@ correr `godot --headless --import --path .`.
 
 Los cuadros se repiten a lo ancho de la zona sin deformarse (`HazardArt`).
 
+**Por ambiente:** un ambiente puede usar otros peligros. Hoy la **Bodega** (cajas, placas, level_4) usa
+`jugadores/clavos_1..3.png`, `emboques/caca_raton_1..3.png` y `ambos/velas_1..3.png` (cada uno con su
+`*_frames.tres`); se asignan en `scenes/ambientes/bodega.tres` (grupo "Peligros": `spikes_frames`, `caca_frames`,
+`fire_frames`). Para darle peligros propios a otro ambiente: 3 PNG cuadrados (320×320, transparentes, el dibujo
+apoyado abajo), un `SpriteFrames` como los de arriba y asignarlo en el `.tres` del ambiente. Los PNG se optimizan
+sin pérdida (oxipng) y se importan con mipmaps (se dibujan chicos).
+
 **Brillo y sombra de los peligros** (en el nodo `Art` de cada escena de arriba, grupos "Brillo" y "Halo" del
 Inspector): el fuego tiene un **brillo rojo** que parpadea y la caca uno **verde** que respira (`glow_color`: el
 alfa es la intensidad; `glow_radius`, `glow_flicker`, `glow_breathe`; `glow_front` = cuánto tiñe también al
