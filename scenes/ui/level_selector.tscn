@@ -1,20 +1,22 @@
 [gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/level_selector.gd" id="1_sel"]
-[ext_resource type="Script" path="res://scripts/ui/map_decor.gd" id="2_decor"]
+[ext_resource type="Texture2D" path="res://assets/ui/mapa_fondo.png" id="2_decor"]
 [ext_resource type="PackedScene" path="res://scenes/ui/boton_madera.tscn" id="3_boton"]
+[ext_resource type="FontVariation" path="res://assets/ui/fuentes/titulo.tres" id="90_titulo"]
 
 [sub_resource type="LabelSettings" id="Settings_title"]
+font = ExtResource("90_titulo")
 font_size = 30
 font_color = Color(0.98, 0.93, 0.8, 1)
 outline_size = 8
-outline_color = Color(0.03, 0.04, 0.1, 1)
+outline_color = Color(0.16, 0.08, 0.03, 1)
 
 [sub_resource type="LabelSettings" id="Settings_details"]
 font_size = 20
-font_color = Color(0.8, 0.82, 0.9, 1)
+font_color = Color(0.93, 0.86, 0.72, 1)
 outline_size = 6
-outline_color = Color(0.03, 0.04, 0.1, 1)
+outline_color = Color(0.16, 0.08, 0.03, 1)
 
 [node name="LevelSelector" type="Control"]
 layout_mode = 3
@@ -33,15 +35,17 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-color = Color(0.055, 0.067, 0.149, 1)
+color = Color(0.07, 0.045, 0.03, 1)
 
-[node name="Decor" type="Control" parent="."]
+[node name="Decor" type="TextureRect" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
-script = ExtResource("2_decor")
+texture = ExtResource("2_decor")
+expand_mode = 1
+stretch_mode = 6
 
 [node name="Ropes" type="Node2D" parent="."]
 

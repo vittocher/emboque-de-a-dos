@@ -1,11 +1,13 @@
 extends Control
 
-## Pantalla de victoria: nombre del nivel, puntaje, sopaipillas juntadas y récord.
+## Pantalla de victoria: nombre del nivel, puntaje, sopaipillas juntadas y récord, en una
+## tabla con borde de cuerda sobre el fondo del ambiente del nivel recién ganado (o el
+## del mapa si no tiene), con una guirnalda de banderines de fonda arriba.
 ## Lee los datos de la victoria desde ScoreBoard (el WinManager del nivel los deja
 ## ahí antes de cambiar a esta escena). Continuar vuelve al mapa de niveles (que
 ## anima lo que se desbloqueó); Reintentar vuelve a jugar el mismo nivel.
 ##
-## Entrada animada: aparece desde el azul, el título cae y rebota, el puntaje y
+## Entrada animada: aparece desde el fundido, el título cae y rebota, el puntaje y
 ## las sopaipillas se cuentan con un "tic" que sube de tono, un récord nuevo
 ## suena y late en dorado, y los botones entran uno tras otro. Los botones
 ## funcionan desde el primer cuadro (la animación no hace esperar a nadie).
@@ -17,19 +19,22 @@ const BURST_SCENE := preload("res://scenes/fx/emboque_burst.tscn")
 const BURST_SCALE := 2.2
 
 @onready var _title: Label = $Center/VBox/TitleBox/Title
-@onready var _subtitle: Label = $Center/VBox/Subtitle
-@onready var _score: Label = $Center/VBox/ScoreLabel
-@onready var _collected: Label = $Center/VBox/Collected/Count
-@onready var _collected_row: Control = $Center/VBox/Collected
-@onready var _record: Label = $Center/VBox/HighscoreLabel
+@onready var _subtitle: Label = $Center/VBox/Board/Stats/Subtitle
+@onready var _score: Label = $Center/VBox/Board/Stats/ScoreLabel
+@onready var _collected: Label = $Center/VBox/Board/Stats/Collected/Count
+@onready var _collected_row: Control = $Center/VBox/Board/Stats/Collected
+@onready var _record: Label = $Center/VBox/Board/Stats/HighscoreLabel
 @onready var _continue: BotonMadera = $Center/VBox/Buttons/ContinueButton
 @onready var _retry: BotonMadera = $Center/VBox/Buttons/RetryButton
+@onready var _ambient: TextureRect = $Ambient
+@onready var _banderines: Control = $Banderines
 
 var _new_record := false
 var _last_tick_ms := 0
 
 func _ready() -> void:
 	get_tree().paused = false
+	_show_ambient()
 	if ScoreBoard.last_level_name != "":
 		# last_level_name es una clave de traducción (niveles del catálogo) o un
 		# nombre literal (niveles de prueba): tr() sirve para los dos.
@@ -56,6 +61,15 @@ func _ready() -> void:
 	UiFx.reveal(0.45)
 	_animate_entrance()
 
+## Fondo del ambiente del nivel ganado, con el shader de los niveles (sus fondos vienen
+## pre-compensados para él). Sin ambiente queda el fondo del mapa, sin shader.
+func _show_ambient() -> void:
+	var amb := AmbientTheme.for_id(ScoreBoard.last_level_id)
+	if amb != null and amb.background != null:
+		_ambient.texture = amb.background
+	else:
+		_ambient.material = null
+
 func _show_score(value: int) -> void:
 	_score.text = tr("VICTORY_SCORE") % value
 
@@ -67,6 +81,12 @@ func _animate_entrance() -> void:
 		item.modulate.a = 0.0
 	_retry.appear(0.25)
 	_continue.appear(0.33)
+	# La guirnalda baja desde arriba y queda meciéndose suave.
+	_banderines.position.y = -_banderines.size.y
+	var flags := create_tween()
+	flags.tween_property(_banderines, "position:y", -6.0, 0.6).set_delay(0.1) \
+		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	flags.tween_callback(_sway_flags)
 	# El pivote del título necesita su tamaño real: tras el primer layout.
 	await get_tree().process_frame
 	if not is_inside_tree():
@@ -97,6 +117,14 @@ func _animate_entrance() -> void:
 	tween.tween_property(_record, "modulate:a", 1.0, 0.2)
 	if _new_record:
 		tween.tween_callback(_celebrate_record)
+
+func _sway_flags() -> void:
+	if not is_inside_tree():
+		return
+	_banderines.pivot_offset = Vector2(_banderines.size.x * 0.5, 0)
+	var sway := create_tween().set_loops()
+	sway.tween_property(_banderines, "rotation_degrees", 0.6, 1.6).set_trans(Tween.TRANS_SINE)
+	sway.tween_property(_banderines, "rotation_degrees", -0.6, 1.6).set_trans(Tween.TRANS_SINE)
 
 ## Estallido de estrellitas detrás del título, al caer.
 func _title_burst() -> void:

@@ -10,7 +10,8 @@ class_name LevelCatalog
 ## entrada lo trae). El primer nivel no tiene "from": siempre está abierto.
 ##
 ## Opcionales: "special": true (nodo más grande y dorado), "rope": false (sin cuerdas en el mapa, p. ej. el final, que depende
-## de niveles lejanos) y "hint" (clave del texto del mapa mientras está bloqueado).
+## de niveles lejanos), "hint" (clave del texto del mapa mientras está bloqueado) y "ambient"
+## (ambiente: scenes/ambientes/<ambient>.tres; sin él, el de su rama, ver AmbientTheme.BRANCH_AMBIENT).
 ##
 ## El NOMBRE de cada nivel está en i18n/textos.csv, con la clave LEVEL_<ID> (ver
 ## name_key): así se traduce como cualquier otro texto.
@@ -36,7 +37,7 @@ const LEVELS: Array[Dictionary] = [
 	{"id": "peligro_3", "scene": "res://scenes/levels/peligro_3.tscn",
 		"pos": Vector2(396, 226), "from": ["peligro_2"]},
 	{"id": "level_2", "scene": "res://scenes/level_2.tscn",
-		"pos": Vector2(314, 180), "from": ["peligro_3"]},
+		"pos": Vector2(314, 180), "from": ["peligro_3"], "ambient": "calle"},
 	# --- Rama: cajas ---
 	{"id": "caja_1", "scene": "res://scenes/levels/caja_1.tscn",
 		"pos": Vector2(550, 408), "from": ["tronco_4"]},
@@ -45,7 +46,7 @@ const LEVELS: Array[Dictionary] = [
 	{"id": "caja_3", "scene": "res://scenes/levels/caja_3.tscn",
 		"pos": Vector2(366, 460), "from": ["caja_2"]},
 	{"id": "level_4", "scene": "res://scenes/level_4.tscn",
-		"pos": Vector2(274, 486), "from": ["caja_3"]},
+		"pos": Vector2(274, 486), "from": ["caja_3"], "ambient": "bodega"},
 	# --- Rama: lanzar ---
 	{"id": "lanzar_1", "scene": "res://scenes/levels/lanzar_1.tscn",
 		"pos": Vector2(722, 324), "from": ["tronco_4"]},
@@ -85,11 +86,11 @@ const LEVELS: Array[Dictionary] = [
 	# --- Final: se abre con 4 de los 6 finales de rama ---
 	{"id": "final", "scene": "res://scenes/levels/final.tscn",
 		"pos": Vector2(700, 112), "need": 4, "special": true, "rope": false,
-		"hint": "MAP_HINT_FINAL",
+		"hint": "MAP_HINT_FINAL", "ambient": "patio_atardecer",
 		"from": ["level_2", "level_4", "lanzar_4", "placa_4", "movil_4", "viento_4"]},
 	# --- Jefe: la pelea con el Tue Tue (después del final) ---
 	{"id": "jefe", "scene": "res://scenes/levels/jefe.tscn",
-		"pos": Vector2(840, 70), "special": true, "hint": "MAP_HINT_JEFE",
+		"pos": Vector2(840, 70), "special": true, "hint": "MAP_HINT_JEFE", "ambient": "patio_noche",
 		"from": ["final"]},
 ]
 

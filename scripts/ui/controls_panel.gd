@@ -14,7 +14,7 @@ class_name ControlsPanel
 const TAG_COLORS := {"p1": Color(1.0, 0.58, 0.4), "p2": Color(0.56, 0.8, 0.97)}
 const THROW_TEXT_COLOR := Color(0.56, 0.86, 0.35)
 const TEXT_COLOR := Color(0.96, 0.94, 0.88)
-const INK := Color(0.07, 0.08, 0.16)
+const INK := Color(0.13, 0.07, 0.03)
 
 ## [acciones (sin prefijo), clave del texto, solo con lanzar]
 const ROWS := [
@@ -26,17 +26,19 @@ const ROWS := [
 	[["throw"], "CTRL_THROW", true],
 ]
 
-var _bold: FontVariation
+## Fuentes de la interfaz (assets/ui/fuentes/): títulos y etiquetas, y texto en negrita.
+const TITLE_FONT := preload("res://assets/ui/fuentes/titulo.tres")
+const BOLD_FONT := preload("res://assets/ui/fuentes/texto_negrita.tres")
 
-## Fuente por defecto en negrita (la de las etiquetas y textos de controles).
-static func bold_font() -> FontVariation:
-	var font := FontVariation.new()
-	font.base_font = ThemeDB.fallback_font
-	font.variation_embolden = 0.8
-	return font
+var _bold: Font
 
-## Etiqueta "Jugador N" del color del jugador, como en la portada.
-static func make_tag(player_prefix: String, size: int, font: Font) -> Label:
+## Texto en negrita (las descripciones de los controles).
+static func bold_font() -> Font:
+	return BOLD_FONT
+
+## Etiqueta "Jugador N" del color del jugador, como en la portada (con la fuente de los
+## títulos; [param font] queda por compatibilidad).
+static func make_tag(player_prefix: String, size: int, _font: Font = null) -> Label:
 	var tag := Label.new()
 	tag.text = "CONTROLS_" + player_prefix.to_upper()
 	tag.uppercase = true
@@ -47,7 +49,7 @@ static func make_tag(player_prefix: String, size: int, font: Font) -> Label:
 	style.content_margin_top = 3
 	style.content_margin_bottom = 3
 	tag.add_theme_stylebox_override("normal", style)
-	tag.add_theme_font_override("font", font)
+	tag.add_theme_font_override("font", TITLE_FONT)
 	tag.add_theme_font_size_override("font_size", size)
 	tag.add_theme_color_override("font_color", INK)
 	return tag

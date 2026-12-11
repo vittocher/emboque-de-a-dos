@@ -6,6 +6,8 @@
 [ext_resource type="Theme" path="res://scenes/ui/tema_madera.tres" id="4_theme"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hud_pause.tscn" id="5_hud"]
 [ext_resource type="PackedScene" path="res://scenes/ui/controls_panel.tscn" id="6_controls"]
+[ext_resource type="FontVariation" path="res://assets/ui/fuentes/titulo.tres" id="90_titulo"]
+[ext_resource type="StyleBox" path="res://scenes/ui/panel_cuerda.tres" id="92_panel"]
 
 [sub_resource type="StyleBoxEmpty" id="Style_none"]
 
@@ -49,20 +51,6 @@ gradient = SubResource("Gradient_edge")
 width = 64
 height = 4
 fill_to = Vector2(1, 0)
-
-[sub_resource type="StyleBoxFlat" id="Style_wood_panel"]
-bg_color = Color(0.3, 0.17, 0.09, 1)
-border_width_left = 4
-border_width_top = 4
-border_width_right = 4
-border_width_bottom = 4
-border_color = Color(0.82, 0.64, 0.28, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-shadow_color = Color(0, 0, 0, 0.45)
-shadow_size = 8
 
 [node name="PauseMenu" type="CanvasLayer"]
 script = ExtResource("1_pause")
@@ -215,7 +203,7 @@ offset_top = 185.0
 offset_right = 843.0
 offset_bottom = 601.0
 theme = ExtResource("4_theme")
-theme_override_styles/panel = SubResource("Style_wood_panel")
+theme_override_styles/panel = ExtResource("92_panel")
 
 [node name="SettingsVBox" type="VBoxContainer" parent="PausePanel/SettingsPanel"]
 layout_mode = 1
@@ -235,6 +223,7 @@ alignment = 1
 layout_mode = 2
 text = "SETTINGS_TITLE"
 horizontal_alignment = 1
+theme_override_fonts/font = ExtResource("90_titulo")
 theme_override_font_sizes/font_size = 30
 
 [node name="VolumeRow" type="HBoxContainer" parent="PausePanel/SettingsPanel/SettingsVBox"]

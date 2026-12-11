@@ -1,8 +1,10 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/style_bonus.gd" id="1_style"]
+[ext_resource type="FontVariation" path="res://assets/ui/fuentes/titulo.tres" id="90_titulo"]
 
 [sub_resource type="LabelSettings" id="Settings_style"]
+font = ExtResource("90_titulo")
 font_size = 44
 font_color = Color(1, 0.84, 0.32, 1)
 outline_size = 12

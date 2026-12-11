@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="AmbientTheme" format=3]
+
+[ext_resource type="Script" path="res://scripts/ambient_theme.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/entorno/bodega/fondo.png" id="2_tex"]
+[ext_resource type="Texture2D" path="res://assets/entorno/bodega/piso_1.png" id="3_tex"]
+[ext_resource type="Texture2D" path="res://assets/entorno/bodega/piso_2.png" id="4_tex"]
+[ext_resource type="Texture2D" path="res://assets/entorno/bodega/piso_3.png" id="5_tex"]
+[ext_resource type="Texture2D" path="res://assets/entorno/bodega/piso_left.png" id="6_tex"]
+[ext_resource type="Texture2D" path="res://assets/entorno/bodega/piso_neutral_1.png" id="7_tex"]
+[ext_resource type="Texture2D" path="res://assets/entorno/bodega/piso_neutral_2.png" id="8_tex"]
+[ext_resource type="Texture2D" path="res://assets/entorno/bodega/piso_right.png" id="9_tex"]
+[ext_resource type="Texture2D" path="res://assets/entorno/bodega/pared.png" id="10_tex"]
+[ext_resource type="Texture2D" path="res://assets/entorno/bodega/pared_delgada.png" id="11_tex"]
+[ext_resource type="Texture2D" path="res://assets/entorno/bodega/relleno.png" id="12_tex"]
+
+[resource]
+script = ExtResource("1_script")
+background = ExtResource("2_tex")
+floor_texture = ExtResource("3_tex")
+floor_variants = Array[Texture2D]([ExtResource("4_tex"), ExtResource("5_tex")])
+floor_left = ExtResource("6_tex")
+floor_middle = ExtResource("7_tex")
+floor_middle_variants = Array[Texture2D]([ExtResource("8_tex")])
+floor_right = ExtResource("9_tex")
+wall_texture = ExtResource("10_tex")
+thin_wall_texture = ExtResource("11_tex")
+fill_texture = ExtResource("12_tex")

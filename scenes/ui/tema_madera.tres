@@ -2,6 +2,9 @@
 
 [ext_resource type="Texture2D" path="res://assets/ui/check_on.png" id="1_on"]
 [ext_resource type="Texture2D" path="res://assets/ui/check_off.png" id="2_off"]
+[ext_resource type="FontVariation" path="res://assets/ui/fuentes/titulo.tres" id="90_titulo"]
+[ext_resource type="FontVariation" path="res://assets/ui/fuentes/texto.tres" id="91_texto"]
+[ext_resource type="StyleBox" path="res://scenes/ui/panel_cuerda.tres" id="92_panel"]
 
 [sub_resource type="StyleBoxEmpty" id="Style_none"]
 
@@ -204,26 +207,9 @@ corner_radius_top_right = 6
 corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
 
-[sub_resource type="StyleBoxFlat" id="Style_wood_panel"]
-content_margin_left = 40.0
-content_margin_top = 28.0
-content_margin_right = 40.0
-content_margin_bottom = 28.0
-bg_color = Color(0.3, 0.17, 0.09, 1)
-border_width_left = 4
-border_width_top = 4
-border_width_right = 4
-border_width_bottom = 4
-border_color = Color(0.82, 0.64, 0.28, 1)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
-shadow_color = Color(0, 0, 0, 0.45)
-shadow_size = 10
-
 [resource]
-PanelContainer/styles/panel = SubResource("Style_wood_panel")
+PanelContainer/styles/panel = ExtResource("92_panel")
+Button/fonts/font = ExtResource("90_titulo")
 Button/colors/font_color = Color(0.97, 0.93, 0.82, 1)
 Button/colors/font_disabled_color = Color(0.72, 0.66, 0.58, 1)
 Button/colors/font_focus_color = Color(1, 0.95, 0.75, 1)
@@ -259,6 +245,7 @@ HSlider/styles/slider = SubResource("Style_slider")
 HSlider/styles/focus = SubResource("Style_none")
 Label/colors/font_color = Color(0.97, 0.93, 0.82, 1)
 Label/colors/font_outline_color = Color(0.12, 0.06, 0.02, 1)
+OptionButton/fonts/font = ExtResource("91_texto")
 OptionButton/colors/font_color = Color(0.97, 0.93, 0.82, 1)
 OptionButton/colors/font_focus_color = Color(1, 0.95, 0.75, 1)
 OptionButton/colors/font_hover_color = Color(1, 1, 1, 1)
@@ -267,6 +254,7 @@ OptionButton/styles/focus = SubResource("Style_focus_ring")
 OptionButton/styles/hover = SubResource("Style_plank_hover")
 OptionButton/styles/normal = SubResource("Style_plank")
 OptionButton/styles/pressed = SubResource("Style_plank_pressed")
+PopupMenu/fonts/font = ExtResource("91_texto")
 PopupMenu/colors/font_color = Color(0.97, 0.93, 0.82, 1)
 PopupMenu/colors/font_hover_color = Color(1, 1, 1, 1)
 PopupMenu/styles/hover = SubResource("Style_popup_hover")

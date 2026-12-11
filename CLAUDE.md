@@ -129,29 +129,40 @@ scenes/
                        centrado en (640,360), z_index -100). En el mundo, así acompaña el zoom del closeup.
                        Material fondo.gdshader: desenfoque suave, menos contraste y saturación, viñeta (para
                        que personajes y objetos se lean primero). La textura necesita mipmaps (import).
+                       Script background.gd: al empezar pone el fondo del ambiente del nivel (ver "Ambientes").
   terrain_art.tscn     Arte del terreno (TerrainArt): instanciado una vez por nivel, cubre cada StaticBody2D con
                        forma rectangular usando assets/entorno/colision/: horizontales = piso armado con piso_left +
                        piso_neutral (repetido) + piso_right, o piso.png si cabe una sola tabla; verticales =
-                       pared.png. Sin deformarse. En juego oculta los Polygon2D "Visual".
+                       pared.png. Sin deformarse. En juego oculta los Polygon2D "Visual". Si el nivel tiene
+                       ambiente, usa sus piezas (variantes, pared_delgada, relleno; ver "Ambientes").
+  ambientes/*.tres     AmbientTheme de cada ambiente (estantes, patio, patio_atardecer, patio_noche, calle, bodega).
 
   ui/intro.tscn          Intro: video de la historia (video/intro.ogv) al arrancar el juego; se salta con cualquier
                          tecla / clic / botón (mensaje abajo). Ver "Intro (video)".
   ui/main_menu.tscn      Menú: portada (assets/ui/portada.png, con el título y los controles ya dibujados) de fondo
-                         + botones Jugar / Ajustes (sin Salir: el juego es para web). La portada tiene el ambiente
-                         de los niveles (pared, plataformas de madera, sopaipillas; controles sobre una placa de
-                         madera) y se arma con tools/portada/ a partir de la original del equipo (en
-                         assets/ui/alternativos/portada_original.png y en/...).
+                         + botones Jugar / Ajustes (sin Salir: el juego es para web). La portada es el patio de
+                         fonda al atardecer (ambiente patio_atardecer: banderines, ropa tendida, troncos con pasto,
+                         sopaipillas; controles sobre una placa de madera) y se arma con tools/portada/ a partir de la original del equipo (en
+                         assets/ui/alternativos/portada_original.png y en/...). El título va pintado a pincel (fuente
+                         Knewave, crema y amarillo con contorno café), no el de la original.
   ui/boton_madera.tscn   Botón de madera reutilizable (class BotonMadera: menú principal, mapa, victoria). Tabla con
                          canto y sombra (shader madera_boton) que se hunde al apretarla; resaltada crece, se aclara,
                          halo dorado y un destello la cruza. Cara (lo visual) + Btn (Button transparente: clic y foco).
                          `press_sound` = sonido al apretarlo. Ver "Interfaz: respuesta y transiciones".
   ui/level_selector.tscn MAPA de niveles (ver "Mapa de niveles y progreso"): nodos de madera (ui/level_node.tscn)
-                         unidos por cuerdas, panel con nombre/récord/sopaipillas, fondo con círculos (map_decor.gd).
-  ui/settings.tscn       Ajustes (panel de madera, tema compartido ui/tema_madera.tres): volumen general / música /
-                         efectos, pantalla completa, idioma, restaurar valores y borrar progreso (pide confirmar).
+                         unidos por cuerdas, panel con nombre/récord/sopaipillas, fondo = assets/ui/mapa_fondo.png: una cuña por ambiente desde el nivel 4,
+                         con listones de madera entre ellas (tools/mapa/hacer_mapa.py).
+  ui/settings.tscn       Ajustes (panel de madera, tema compartido ui/tema_madera.tres), sobre el fondo del mapa
+                         oscurecido: volumen general / música / efectos, pantalla completa, idioma, restaurar
+                         valores y borrar progreso (pide confirmar).
   ui/tema_madera.tres    Tema de madera de los paneles (Ajustes y el panel de ajustes de la pausa): botones-tabla
                          con canto (se aclaran con el mouse, se hunden al apretar, anillo dorado con foco), sliders
                          con perilla dorada (GradientTexture2D), checkbox (assets/ui/check_on|off.png), listas.
+                         Botones con la fuente del título; PanelContainer = ui/panel_cuerda.tres.
+  ui/panel_cuerda.tres   StyleBoxTexture de los paneles: tabla de madera con borde de cuerda (assets/ui/
+                         panel_cuerda.png, 9 partes que se repiten sin costura, sombra afuera con expand_margin).
+                         La usan Ajustes, el panel de ajustes de la pausa y la victoria; ControlsPanel y LevelHint
+                         usan la misma textura con márgenes más chicos.
   ui/pause_menu.tscn     Menú de pausa (Esc / P), ÚNICO para todos los niveles: instanciarlo en cada nivel.
                          Diseño = imagen assets/ui/pause_menu.webp con botones invisibles encima (ver "Menú de pausa").
                        Trae también el indicador HUD de pausa (ui/hud_pause.tscn), así está en todos los niveles,
@@ -163,8 +174,10 @@ scenes/
                          HUD_PAUSE). Va dentro del PauseMenu, que la oculta en pausa; con el mouse brilla y un clic pausa.
   ui/hud_score.tscn      HUD, esquina superior derecha (ScoreHud): placa de madera con la sopaipilla + "Puntos: N";
                          anclada a la derecha, crece hacia la izquierda y salta al sumar puntos (en tiempo real).
-  ui/victory.tscn        Pantalla de victoria (estilo del menú): nivel, puntaje, sopaipillas juntadas, récord,
-                         botones Reintentar y Continuar (vuelve al mapa, que anima lo desbloqueado).
+  ui/victory.tscn        Pantalla de victoria: fondo del ambiente del nivel ganado (AmbientTheme.for_id, con
+                         fondo.gdshader más desenfocado; sin ambiente, el del mapa), guirnalda de banderines que baja
+                         y se mece (assets/ui/banderines.png), "¡Embocado!" y una tabla con cuerda con nivel, puntaje,
+                         sopaipillas y récord; botones Reintentar y Continuar (vuelve al mapa, que anima lo desbloqueado).
 
 scripts/
   player.gd        Controlador de plataformas parametrizado por input_prefix + estado de balanceo
@@ -201,6 +214,8 @@ scripts/
   drop_shadow.gd   @tool, class DropShadow: hijo de un Sprite2D/AnimatedSprite2D/Line2D → su sombra difusa.
   contact_shadow.gd class ContactShadow: hijo de un cuerpo → mancha en el piso bajo él (rayo hacia abajo).
   terrain_art.gd   @tool, class TerrainArt: arte del terreno (ver terrain_art.tscn).
+  ambient_theme.gd @tool, class AmbientTheme (Resource): fondo + piezas de terreno de un ambiente y qué ambiente
+                   usa cada nivel (for_level). background.gd = el fondo que lo aplica.
   collectible.gd   Area2D: al tocarlo un jugador o un extremo, busca el ScoreManager (grupo "score_manager"),
                    suma `points` y queue_free.
   score_manager.gd Lleva el puntaje del nivel (y coleccionables juntados/totales) y actualiza el indicador del HUD
@@ -245,12 +260,16 @@ scripts/
                    le pasa su tamaño y prende el brillo (`active`). Fondo de las placas del HUD.
   ui/*.gd          Lógica de los menús (navegación con UiFx.go_to, con fundido); intro.gd (class IntroScreen) = la intro; victory.gd muestra puntaje + récord;
                    boton_madera.gd = el botón de madera; level_selector.gd = el mapa; level_node.gd = un nivel
-                   del mapa; map_decor.gd = fondo del mapa y de la victoria.
+                   del mapa.
 
 assets/            TODO el arte (sprites, fondos, UI), por tema: jugadores/, emboque/, entorno/, hazards/, props/, ui/.
-                   No crear otras carpetas de imágenes. jugadores/p1|p2/alternativos/ guarda poses que hoy
-                   no se usan. Ojo: el export web es `all_resources`, así que igual entran al build. No dejar copias
-                   `-old` de un sprite al reemplazarlo: la versión anterior ya queda en git.
+                   No crear otras carpetas de imágenes. Ojo: el export web es `all_resources`, así que todo lo
+                   importado entra al build aunque no se use: no dejar copias ni poses sin usar (las de
+                   jugadores/*/alternativos/ eran copias exactas de cuadros en uso y se borraron) ni copias `-old`
+                   de un sprite al reemplazarlo (la versión anterior ya queda en git). Material de trabajo que no
+                   va al juego, en una carpeta con `.gdignore` (entorno/fotos/, ui/alternativos/ con las portadas
+                   originales). Fondos grandes (fotos) se importan con pérdida (calidad 0,9); los PNG están
+                   optimizados sin pérdida (oxipng).
 shaders/           madera_boton.gdshader (madera procedural de los botones: veta, borde dorado, brillo al resaltar
                    `active`; opcionales `pad` sombra/halo afuera, `depth` canto, `press` hundido, `shine` destello;
                    en 0 queda la tabla plana de las placas del HUD); silueta.gdshader
@@ -273,9 +292,18 @@ tools/generate_sfx.py  Sintetiza los placeholders de audio/sfx (numpy): `python 
 tools/generate_tuetue_art.py  Dibuja el arte provisorio del Tue Tue (Pillow + numpy): la cabeza (papel recortado) en
                    assets/enemigos/tue_tue/ y el pájaro en assets/enemigos/tue_tue/alternativos/pajaro/.
 tools/portada/     Rehace la portada (es/en) con el ambiente de los niveles: hacer_portada.sh corre Godot
-                   (render_fondo.gd: pared, TerrainArt, sopaipillas, placa de madera) y pega encima lo de
-                   adelante de la portada original (extraer.py lo separa de su fondo plano; componer.py).
+                   (render_fondo.gd con el ambiente patio_atardecer: fondo, TerrainArt, sopaipillas, placa de madera) y pega encima lo de
+                   adelante de la portada original (extraer.py lo separa de su fondo plano; titulo.py le cambia el
+                   título por uno a pincel con fuentes/Knewave-Regular.ttf, OFL; componer.py).
                    Tiene .gdignore. Si cambian los controles, editar la ORIGINAL y volver a correrlo.
+tools/ambientes/   hacer_ambientes.py genera los fondos y el terreno de cada ambiente (assets/entorno/<ambiente>/)
+                   desde las fotos CC0 de assets/entorno/fotos/ (JPG); `--capas` agrega las capas sueltas que el
+                   juego no usa. Ver assets/entorno/AMBIENTES.md.
+tools/ui/          hacer_ui.py dibuja el panel con cuerda (assets/ui/panel_cuerda.png, madera de una foto CC0) y la
+                   guirnalda de banderines de la victoria (assets/ui/banderines.png).
+tools/mapa/        hacer_mapa.py arma el fondo del mapa (assets/ui/mapa_fondo.png) con los fondos de los ambientes:
+                   cuñas que salen del nivel 4 (Calle, Bodega, Estantes, Patio y arriba el cielo del atardecer
+                   a la noche). Volver a correrlo si cambian los fondos o se mueven los nodos del mapa (HUB/RAYOS).
 tests/             Bot de pruebas (ver "Bot de pruebas"): play_level.gd, run_all.sh, solutions/<nivel>.gd,
 tests/             Bot de pruebas (ver "Bot de pruebas"): play_level.gd, run_all.sh, run_controls.sh, monkey.gd + run_shortcuts.sh
                    (atajos), reach.py (alcance de saltos), solutions/<nivel>.gd,
@@ -351,6 +379,12 @@ no suenan). Lo **visual** es de cada control:
 - **`BotonMadera`** (menú, mapa, victoria): tabla con canto (7 px) y sombra; resaltada (hover o foco) crece a 1,045,
   la madera se aclara, borde dorado + halo afuera y un destello diagonal la cruza; apretada se hunde (cara y texto
   bajan el canto). `appear(delay)` = entrada desde abajo (solo mueve la `Cara`: sirve dentro de contenedores).
+- **Fuentes** (`assets/ui/fuentes/`, licencia OFL): `texto.tres` (Barlow Semi Condensed SemiBold, la de los textos de
+  la portada) es la fuente por defecto del proyecto (`gui/theme/custom_font`); `titulo.tres` (Titan One, de un
+  diseñador chileno, parecida al título) va en títulos, botones, HUD, etiquetas "Jugador N", números del mapa, carteles
+  del jefe y "¡Embocado!"; `texto_negrita.tres` (Barlow Bold) en los textos de controles y las teclas. Para cambiar una
+  fuente en todo el juego, cambiar el `base_font` de su `.tres`. Contornos de texto en café oscuro (no azul marino).
+- **Paneles**: tabla de madera con borde de cuerda (`ui/panel_cuerda.tres`), en vez del borde dorado plano.
 - **Tema de madera** (Ajustes y ajustes de la pausa): `Style_plank*` con canto (sombra sólida corrida 5 px), hover más
   claro con borde dorado, pressed baja 4 px (expand_margin_top −4 / bottom +4, canto de 1 px), foco = anillo dorado.
 - **Mapa** (`LevelNode`): fichas con canto que crecen, se aclaran y se hunden; `bump()` al entrar con Enter.
@@ -363,7 +397,7 @@ Por control, como **metadata** (Inspector → Metadata): `ui_fx = false` (no con
 `ui_slider_sound = false` (el slider de Efectos, que ya suena con `Sfx.preview`). En `BotonMadera`, el export
 `press_sound`.
 
-**Transiciones**: `UiFx.go_to(escena)` / `UiFx.reload()` funden al azul de los menús (0,2 s), cambian (despausando el
+**Transiciones**: `UiFx.go_to(escena)` / `UiFx.reload()` funden a café oscuro (0,2 s), cambian (despausando el
 árbol) y vuelven (0,3 s), en tiempo real (`set_ignore_time_scale`, aunque haya cámara lenta). Durante el fundido el
 velo bloquea el mouse y un segundo cambio se ignora (doble clic, Enter repetido); `UiFx.is_transitioning()` para
 no sonar dos veces. `UiFx.reveal()` = solo aparecer (la victoria, a la que se llega desde el WinManager sin `go_to`).
@@ -383,6 +417,20 @@ Escena de arranque. Reproduce `video/intro.ogv` (export `video_path`) y luego pa
 - **Música:** la intro llama `SettingsManager.stop_music()` en `_ready`; `SettingsManager` arranca la cueca **diferida**, así ni un instante suena encima del video. El audio del video va al bus Master (`video_bus`).
 - **Proporción:** el video va dentro de un `AspectRatioContainer` cuyo `ratio` se ajusta al tamaño real del video → franjas negras si no es 16:9, sin deformarse.
 - **Web:** el navegador no deja sonar audio antes del primer gesto, así que en web primero se muestra "Presiona cualquier tecla para comenzar" (ese gesto desbloquea el audio) y recién ahí parte el video. El `.ogv` entra al export con `export_filter="all_resources"`.
+
+### Ambientes (`AmbientTheme` + `assets/entorno/<ambiente>/`)
+
+Cada rama del mapa tiene un ambiente con su fondo y su terreno (diseño en el doc "Emboque de a Dos: diseño de
+ambientes"; archivos y medidas en `assets/entorno/AMBIENTES.md`): **Estantes** (tronco; solo cambia el fondo, el
+terreno sigue de madera), **Patio** (lanzar, viento; el final al atardecer y el jefe de noche), **Calle** (peligros,
+móviles; incluye level_2) y **Bodega** (cajas, placas; incluye level_4: cartón fijo, madera se mueve; muros de aluminio). El tema es un
+`.tres` en `scenes/ambientes/`. El nivel lo toma de su rama (`AmbientTheme.BRANCH_AMBIENT`, por el prefijo del id) o
+del `"ambient"` de su entrada en `LevelCatalog`; una escena fuera del catálogo puede traer metadata `ambient` en su
+raíz. Sin ambiente (main, level_3, pruebas, portada) queda el arte de siempre. El fondo lo cambia `background.gd` solo
+en juego (cambiarlo en el editor lo guardaría en cada nivel); `TerrainArt` lo aplica también en el editor (sus piezas
+no se guardan). Los fondos son 1920×1080 y vienen "pre-compensados" para `fondo.gdshader` (con poco
+desenfoque, `blur` 0,9: el equipo pidió que se note que son fotos). **Peligros y viento aún
+no cambian con el ambiente.**
 
 ### Sombras y brillos (`VisualFx`, `DropShadow`, `ContactShadow`, shaders/)
 
@@ -1148,6 +1196,9 @@ trazado, todo nivel jugable necesita **estos nodos** (tomar `main.tscn` o
   instanciar, antes de entrar al árbol), pero no lo que el `_ready` de un padre le ponga después: lo que se lee
   al apretar (el sonido) puede ir en `_ready`, lo que se decide al conectar (`ui_fx = false`) tiene que estar
   en la escena.
+- **La primera vez que se importa una fuente puesta como `gui/theme/custom_font`, `--headless --import` se cae**
+  (segfault: el proyecto pide la fuente antes de que exista importada). Sacar el ajuste de `project.godot`, importar y
+  volver a ponerlo. Con los `.import` de las fuentes en el repo, una importación desde cero funciona.
 - **Arte hecho en paralelo por dos personas se pisa en el merge sin conflicto de texto:** pasó con los jugadores (sprites `Abierto`/`Cruzado` de una rama + `Sprite` animado de otra, los dos visibles). Tras un merge, correr y mirar cada nivel; todo el arte va en `assets/` para que se note cuando alguien ya tomó un asset.
 
 ## Estado de desarrollo
@@ -1185,6 +1236,8 @@ Hecho (el detalle de lo verificado con tests headless está en `docs/REGISTRO_TE
 - **Sombras y brillos:** sombra difusa + oclusión del terreno; sombra con la forma de extremos, cuerda,
   cajas, sopaipillas, ganchos y placas; sombra permanente bajo los jugadores (en el aire marca dónde caen); fuego con brillo rojo que
   parpadea, caca con brillo verde que respira, púas con sombra oscura. Ver "Sombras y brillos".
+- **Ambientes por rama** (Estantes, Patio con atardecer y noche, Calle, Bodega): fondo y terreno propios hechos de
+  fotos CC0, aplicados solos a los 30 niveles del mapa (ver "Ambientes"). Falta el arte de peligros por ambiente.
 - **Personajes que destacan del fondo:** fondo más plano y desenfocado con viñeta, personajes un poco más
   saturados y con una sombra suave alrededor.
 - **Cajas resaltadas:** madera color miel + contorno dorado que late (`resaltar.gdshader`), para que se lean
@@ -1196,7 +1249,14 @@ Hecho (el detalle de lo verificado con tests headless está en `docs/REGISTRO_TE
 - **Idiomas:** español e inglés (todo el texto en `i18n/textos.csv`, imágenes con texto por idioma), selector con bandera (Chile / Reino Unido) en el menú principal, Ajustes y pausa; agregar un idioma = una columna.
 - **HUD de madera** (estilo de los botones del menú): indicador "P · PAUSA" arriba a la izquierda (en todos los
   niveles, vía el PauseMenu; clic = pausar) y puntaje con la sopaipilla arriba a la derecha (salta al sumar).
-- **Menús:** principal (portada con el ambiente de los niveles, botones de madera, botón de idioma; sin Salir), mapa de niveles ramificado con progreso, ajustes con el tema de madera (y borrar progreso), pausa con el diseño del equipo, pantalla de victoria (Reintentar / Continuar, sopaipillas, highscore por nivel en `user://scores.cfg`).
+- **Proyecto más liviano:** sin archivos redundantes (poses duplicadas, capturas viejas de `showcase/`, capas de
+  ambientes y fotos sin usar), fotos de origen en JPG (170 → 25 MB), PNG optimizados sin pérdida y portadas y fondo
+  por defecto importados con pérdida. El generador de ambientes quedó en `tools/ambientes/`.
+- **Título de la portada pintado a pincel** (fuente Knewave, con veta y contorno café; `tools/portada/titulo.py`).
+- **Interfaz con la temática:** fuentes Titan One (títulos, botones, HUD) y Barlow Semi Condensed (texto), paneles de
+  tabla con borde de cuerda, contornos y fundidos café; victoria sobre el ambiente del nivel ganado con banderines;
+  ajustes sobre el fondo del mapa.
+- **Menús:** principal (portada en el patio de fonda al atardecer, botones de madera, botón de idioma; sin Salir), mapa de niveles ramificado con progreso (fondo con una cuña por ambiente, alineadas con las ramas), ajustes con el tema de madera (y borrar progreso), pausa con el diseño del equipo, pantalla de victoria (Reintentar / Continuar, sopaipillas, highscore por nivel en `user://scores.cfg`).
 - **Audio:** autoload `Sfx` con 22 efectos placeholder (incluye click, brillo y pop de confetti del emboque y 8 de la interfaz), música (cueca, sigue en la pausa) y volumen por categoría (General / Música / Efectos, con muestra al mover Efectos).
 - **Interfaz pulida** (autoload `UiFx`): todo botón/slider/lista con cursor de mano, foco con el mouse y sonidos de
   madera y cuerda (hover, click, confirmar, volver, bloqueado, abrir pausa, desbloquear); botones de madera con

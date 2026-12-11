@@ -384,3 +384,79 @@ movil_2 se gana con 11 de 16 combinaciones de vaivén (40/55 px, cuerda 170/200,
 - `run_all.sh`: el jefe usa `const TIMEOUT := 150`. `final`, `placa_2` y `tronco_4` fallan igual con el código anterior
   (fallas previas del bot, no de estos cambios).
 
+## Ambientes por rama (Estantes, Patio, Calle, Bodega)
+
+- **Capturas** (Forward+, 1280×720, niveles cargados tal cual): tronco_1 y tronco_4 (estantes), lanzar_2 y viento_3
+  (patio), final (atardecer), jefe (noche), movil_2, peligro_1 y level_2 (calle), caja_3, placa_1 y level_4 (bodega):
+  cada uno con su fondo y su terreno, variantes de tabla repartidas, muros delgados con `pared_delgada` y bloques
+  gruesos con `relleno`; `main` (fuera del catálogo) sigue con `paredazul` y la madera. En level_4 las cajas empujables
+  (madera con contorno) se distinguen del cartón. Sin errores de script.
+- **Editor** (`-e --headless` abriendo movil_2): TerrainArt (@tool) carga el ambiente sin errores y no deja el nivel
+  modificado.
+- **Bot** (`run_all.sh`): 29/30. Ganan todos menos `jefe` (DEATH de Player1 en la cima, t=123,8), que da exactamente el
+  mismo resultado sin estos cambios (falla previa del bot en la cima). `placa_3` gana.
+- **Peso**: importados con mipmaps y fondos/capas con pérdida (0,9): ~4,8 MB los cuatro ambientes.
+- **Fondos rehechos tras el feedback** (Bodega a medias, Patio con la ropa flotando y el cerco verde, Calle como collage):
+  Calle desde una sola hilera de casas de frente (urban_street_03) con postes de luz y sus cables; Bodega con un muro de
+  estantes de lado a lado (small_workshop); Patio con el cerco café a todo el ancho, el tendedero con postes y los
+  banderines del atardecer en varas. Medido después del shader: Calle L med 51 (sat 10 %), Bodega 39 (sat 17 %), Patio
+  53 / atardecer 50 / noche 40. Capturas de caja_3, level_4, movil_2, peligro_3, lanzar_2 y final, sin errores.
+- **Segunda ronda de feedback** (menos desenfoque, muros de aluminio en la Bodega, segundo tendedero más alto en el
+  Patio, noche más oscura en el jefe): desenfoque horneado a la mitad y shader `blur` 1,5 → 0,9; muros `pared` /
+  `pared_delgada` de la Bodega desde una foto CC0 de un riel de aluminio ranurado; tendedero a la izquierda con postes
+  100 px más altos en día, atardecer y noche (sin chocar con las varas de los banderines); noche L med 40 → 24 (luna más
+  brillante, ropa y postes apagados). Se arregló también el borde recto de la ligustrina, que con menos desenfoque se
+  notaba. Capturas de jefe, final, lanzar_2, viento_3, caja_3, placa_1, level_4, tronco_4 y movil_2: jugadores legibles
+  sobre la noche, muros de aluminio en caja_3 y level_4, sin errores de script.
+
+## Portada de patio y mapa por ambientes
+
+- **Menú principal** (captura 1280×720): la portada ahora es el patio de fonda al atardecer (`render_fondo.gd` con
+  `patio_atardecer`: banderines, ropa tendida, troncos con pasto); título, personajes, emboque y controles de la
+  original encima, sin las vigas del techo. Título y controles legibles, botones Jugar/Ajustes e idioma sin tapar nada.
+  Generada en es y en.
+- **Mapa** (captura con todo desbloqueado): `assets/ui/mapa_fondo.png` con cinco cuñas desde el nivel 4 separadas por
+  listones de madera; cada rama queda sobre su ambiente (peligros 5–8 y móviles 21–24 en la Calle, cajas 9–12 y placas
+  17–20 en la Bodega, tronco 1–3 en Estantes, lanzar 13–16 y viento 25–28 en el Patio, final 29 en el atardecer y jefe
+  30 en la noche con luna). Ningún listón pasa por encima de un nodo; el panel de abajo (nombre, récord, sopaipillas)
+  se lee sobre la parte oscurecida. Sin errores de script.
+
+## Interfaz con la temática (fuentes, paneles con cuerda, victoria)
+
+- **Fuentes**: Titan One y Barlow Semi Condensed (OFL, de Google Fonts) cubren todos los caracteres de
+  `i18n/textos.csv` (verificado con fontTools: ñ, tildes, ¡, ·). Capturas (1280×720) del menú, mapa, ajustes, pausa con
+  ajustes abiertos, tronco_2 (carteles y HUD) y victoria: títulos, botones, HUD, etiquetas y números del mapa con Titan
+  One; textos con Barlow; sin texto cortado ni desbordado.
+- **Paneles con cuerda**: en Ajustes, el panel de ajustes de la pausa, los controles de la pausa, los carteles de nivel y
+  la victoria; la cuerda y la madera se repiten sin costura en paneles de distintos tamaños.
+- **Victoria**: con `last_level_id` = tronco_3 muestra el fondo de Estantes con el shader, la guirnalda baja y se mece,
+  título, tabla con nivel / puntaje / sopaipillas / récord y los botones; sin errores de script.
+- **Bot**: tronco_1 y level_2 ganan. `jefe` muere en la subida (t ≈ 108 s) **igual con el `boss_fight.gd` original**
+  (único script del jefe tocado: la fuente del cartel) y con resultados distintos entre corridas (107,98 / 108,41 /
+  108,32): el bot del jefe no es determinista; falla previa.
+- **Importación**: la primera importación con la fuente como `gui/theme/custom_font` se cayó (ver Lecciones en
+  CLAUDE.md); con los `.import` ya creados, una importación desde cero (sin `.godot/imported` de las fuentes) funciona.
+
+## Título de la portada a pincel
+
+Se compararon 8 fuentes de pincel libres (Caveat Brush, Kaushan Script, Knewave, Lacquer, Mansalva, Permanent
+Marker, Rubik Dirt, Sedgwick Ave Display) y se eligió Knewave (OFL): trazo grueso que se lee de lejos, como el
+título original. `tools/portada/titulo.py` borra el título de la capa de adelante y escribe "EMBOQUE" (crema) y
+"DE A DOS" (amarillo) inclinados 2–2,5°, con veta de pincel (±4 %), borde de pintura más oscuro y contorno café de
+6 px. Captura del menú en el juego (1280×720): el título no toca los botones Jugar/Ajustes, los personajes ni el botón
+de idioma; legible sobre el cielo del atardecer. Portadas es y en regeneradas (el título es el mismo en los dos).
+
+## Limpieza y compresión de imágenes
+
+Borrados: las 4 poses de `jugadores/*/alternativos/` (copias byte a byte de cuadros en uso, md5 igual), `showcase/`
+(capturas viejo/nuevo de niveles ya cambiados; quedan en git), 27 capas de ambientes que ningún nivel usa y 22 fotos
+de origen que no se eligieron (anotadas en `fotos/FUENTES.md`, "Descartadas"). Búsqueda de archivos sin uso por ruta
+`res://` y por uid en escenas, recursos y scripts: lo que queda sin referencia se carga por nombre (banderas, imágenes
+por idioma, portadas originales de `tools/portada`) o es `sopaipilla_3.png` (cuadro del equipo sin usar, se dejó).
+Generador de ambientes al repo (`tools/ambientes/hacer_ambientes.py`): con las fotos PNG reproduce los archivos actuales
+con diferencia 0; con las fotos en JPG 95 la diferencia media por canal es < 0,5/255 (fondos y terreno de los cuatro
+ambientes). PNG del juego optimizados sin pérdida (oxipng nivel 5, píxeles comparados uno a uno: 0 distintos), 22,4 →
+19,8 MB. Portadas y `paredazul` importadas con pérdida 0,9 (portada: ~1,4 MB → 0,24 MB importada); captura del menú
+sin diferencia visible (media 1,1/255). Reimportación sin errores; 94 escenas y recursos cargan; bot: tronco_1,
+peligro_1, caja_1, lanzar_1, viento_2 y level_2 ganados.
+

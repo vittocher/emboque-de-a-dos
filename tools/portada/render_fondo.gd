@@ -4,7 +4,9 @@ extends SceneTree
 ## placa de madera para los controles) y lo captura. Coordenadas de nivel (1280×720);
 ## la ventana es de 1920×1080, así que la captura sale a 1,5×.
 ## Uso (desde la raíz del proyecto; lo llama tools/portada/hacer_portada.sh):
-##   godot --path . --resolution 1920x1080 -s tools/portada/render_fondo.gd -- <carpeta_salida>
+##   godot --path . --resolution 1920x1080 -s tools/portada/render_fondo.gd -- <carpeta_salida> [ambiente]
+## [ambiente] = uno de scenes/ambientes/ (la portada usa patio_atardecer: el patio de fonda con
+## banderines); sin él queda la pared azul y la madera de siempre.
 ## Sin --headless (necesita dibujar; en Linux sin pantalla, con xvfb-run). Escribe fondo.png.
 const S := 1.5   # escala portada / nivel
 
@@ -28,8 +30,11 @@ func prop(root: Node, scene: String, pos: Vector2, scale := 1.0) -> Node2D:
 func _run() -> void:
 	var args := OS.get_cmdline_user_args()
 	var out_dir: String = args[0] if args.size() > 0 else "."
+	var ambient: String = args[1] if args.size() > 1 else ""
 	var root := Node2D.new()
 	root.name = "Portada"
+	if not ambient.is_empty():
+		root.set_meta("ambient", ambient)
 	root.add_child(load("res://scenes/background.tscn").instantiate())
 	var cam := Camera2D.new()
 	cam.position = Vector2(640, 360)
@@ -40,9 +45,11 @@ func _run() -> void:
 	block(root, "LedgeLeft", -40, top_ledge, 368, 780)
 	block(root, "LedgeRight", 912, top_ledge, 1320, 780)
 	block(root, "Pit", 368, top_pit, 912, 780)
-	# Vigas que cuelgan del techo a los costados del título, como las de los niveles.
-	block(root, "BeamLeft", 234, -40, 258, 120)
-	block(root, "BeamRight", 1022, -40, 1046, 120)
+	# Vigas que cuelgan del techo a los costados del título, como las de los niveles
+	# (al aire libre no hay techo del que cuelguen).
+	if ambient.is_empty():
+		block(root, "BeamLeft", 234, -40, 258, 120)
+		block(root, "BeamRight", 1022, -40, 1046, 120)
 	# Repisitas flotantes con sopaipillas (lo que se ve en los niveles).
 	block(root, "ShelfLeft", 30, 168, 150, 192)
 	block(root, "ShelfRight", 1130, 168, 1250, 192)
