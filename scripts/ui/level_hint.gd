@@ -18,7 +18,7 @@ class_name LevelHint
 
 const TEXT_COLOR := Color(0.96, 0.94, 0.88)
 
-var _bold: FontVariation
+var _bold: Font
 
 func _ready() -> void:
 	_bold = ControlsPanel.bold_font()

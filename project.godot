@@ -125,3 +125,7 @@ locale/fallback="es"
 [physics]
 
 common/physics_ticks_per_second=120
+
+[gui]
+
+theme/custom_font="res://assets/ui/fuentes/texto.tres"

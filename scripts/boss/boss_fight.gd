@@ -470,14 +470,12 @@ func _make_banner() -> void:
 	_banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_banner.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var font := FontVariation.new()
-	font.variation_embolden = 0.9
 	var ls := LabelSettings.new()
-	ls.font = font
+	ls.font = preload("res://assets/ui/fuentes/titulo.tres")
 	ls.font_size = 44
 	ls.font_color = Color(1, 0.88, 0.5)
 	ls.outline_size = 12
-	ls.outline_color = Color(0.03, 0.04, 0.1)
+	ls.outline_color = Color(0.16, 0.08, 0.03)
 	ls.shadow_size = 6
 	ls.shadow_color = Color(0, 0, 0, 0.45)
 	ls.shadow_offset = Vector2(0, 4)
